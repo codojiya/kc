@@ -13,6 +13,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { AppShell } from '@/components/demo/AppShell';
+import { AiAssistPanel } from '@/components/demo/AiAssistPanel';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -438,6 +439,13 @@ export function DispatchPage() {
           })}
         </div>
       </div>
+
+      {/* Deterministic AI Coordination Assist */}
+      {selectedCase && (
+        <div className="mt-5">
+          <AiAssistPanel activeCase={selectedCase} />
+        </div>
+      )}
 
       {/* Create Synthetic Case Dialog */}
       <Dialog open={newCaseOpen} onOpenChange={setNewCaseOpen}>

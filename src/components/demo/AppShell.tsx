@@ -13,6 +13,7 @@ import {
   LogOut,
   RotateCcw,
   SlidersHorizontal,
+  Smartphone,
   User,
   WifiOff,
 } from 'lucide-react';
@@ -108,6 +109,12 @@ export function AppShell({
       to: '/demo/hospitals',
       icon: HospitalIcon,
       active: location.pathname === '/demo/hospitals',
+    },
+    {
+      label: 'Mobile mockup',
+      to: '/demo/mobile',
+      icon: Smartphone,
+      active: location.pathname === '/demo/mobile',
     },
     {
       label: 'Activity',

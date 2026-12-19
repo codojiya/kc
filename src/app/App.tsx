@@ -9,6 +9,7 @@ import { ActivityPage } from '@/features/dispatch/ActivityPage';
 import { HospitalPage } from '@/features/hospital/HospitalPage';
 import { AmbulancePage } from '@/features/ambulance/AmbulancePage';
 import { FamilyPage } from '@/features/family/FamilyPage';
+import { MobilePreviewPage } from '@/features/mobile/MobilePreviewPage';
 
 export function App() {
   return (
@@ -23,6 +24,7 @@ export function App() {
         <Route path="/demo/hospital" element={<HospitalPage />} />
         <Route path="/demo/ambulance" element={<AmbulancePage />} />
         <Route path="/demo/family/:caseId" element={<FamilyPage />} />
+        <Route path="/demo/mobile" element={<MobilePreviewPage />} />
         <Route path="/demo/activity" element={<ActivityPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
