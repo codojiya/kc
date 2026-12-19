@@ -30,6 +30,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/images/hero-mumbai-dawn.webp"
+          type="image/webp"
+          fetchPriority="high"
+        />
+      </head>
       <body className="bg-canvas text-ink font-sans antialiased selection:bg-mint/40 selection:text-forest">
         {children}
       </body>

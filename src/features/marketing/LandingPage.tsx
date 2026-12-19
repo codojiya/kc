@@ -208,10 +208,12 @@ export function LandingPage() {
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-canvas min-h-[660px] sm:min-h-[730px] lg:min-h-[780px] flex flex-col justify-center">
         <img
-          src="/images/hero-mumbai-dawn.jpg"
+          src="/images/hero-mumbai-dawn.webp"
           alt="Luminous painterly Mumbai coastal morning with a white ambulance on the curved coastal road and a hazy skyline"
-          width={1920}
-          height={1080}
+          width={1344}
+          height={756}
+          fetchPriority="high"
+          decoding="sync"
           className="absolute inset-0 h-full w-full object-cover object-[50%_58%] sm:object-center"
         />
         <div className="hero-sky-scrim absolute inset-0" aria-hidden="true" />
@@ -317,10 +319,11 @@ export function LandingPage() {
             >
               {/* Soft painterly foliage backdrop */}
               <img
-                src="/images/hero-mumbai-dawn.jpg"
+                src="/images/hero-mumbai-dawn.webp"
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full scale-105 object-cover object-left opacity-80"
               />
               <div
@@ -450,11 +453,12 @@ export function LandingPage() {
           <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-frame border border-border bg-cloud-soft">
               <img
-                src="/images/clinician-morning.jpg"
+                src="/images/clinician-morning.webp"
                 alt="Editorial portrait of an Indian emergency clinician in sage scrubs looking toward warm morning light"
-                width={1200}
-                height={900}
+                width={1100}
+                height={825}
                 loading="lazy"
+                decoding="async"
                 className="aspect-[4/3] w-full object-cover object-top"
               />
             </div>
@@ -527,10 +531,11 @@ export function LandingPage() {
           <div className="lg:col-span-7">
             <div className="relative overflow-hidden rounded-frame border border-border px-6 pt-8 pb-0 sm:px-12 flex items-end justify-center min-h-[340px]">
               <img
-                src="/images/login-mumbai-dawn.jpg"
+                src="/images/login-mumbai-dawn.webp"
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover object-bottom"
               />
               <div className="absolute inset-0 bg-canvas/15" aria-hidden="true" />
@@ -675,11 +680,12 @@ export function LandingPage() {
             <div className="lg:col-span-7">
               <div className="relative overflow-hidden rounded-frame border border-mint/25 bg-forest-deep">
                 <img
-                  src="/images/team-handover.jpg"
+                  src="/images/team-handover.webp"
                   alt="Two Indian clinicians and an ambulance crew member calmly preparing beside a white ambulance in morning light"
-                  width={1200}
-                  height={900}
+                  width={1152}
+                  height={864}
                   loading="lazy"
+                  decoding="async"
                   className="aspect-[16/10] w-full object-cover object-center"
                 />
                 {/* Real HTML notification overlay */}
@@ -707,10 +713,11 @@ export function LandingPage() {
       {/* Guided Demo Invitation Band */}
       <section className="relative overflow-hidden bg-cloud-soft px-6 sm:px-10 lg:px-14 py-20 lg:py-24 text-center">
         <img
-          src="/images/hero-mumbai-dawn.jpg"
+          src="/images/hero-mumbai-dawn.webp"
           alt=""
           aria-hidden="true"
           loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-top opacity-28"
         />
         <div
@@ -778,11 +785,12 @@ export function LandingPage() {
       {/* Closing Hands Banner */}
       <section className="relative overflow-hidden bg-cloud-soft min-h-[260px] sm:min-h-[300px] flex items-center justify-center">
         <img
-          src="/images/care-hands-banner.jpg"
+          src="/images/care-hands-banner.webp"
           alt="Two healthcare workers' hands gently passing a plain closed cream folder over pale morning wildflowers"
-          width={1920}
-          height={1080}
+          width={1344}
+          height={756}
           loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-[50%_62%]"
         />
         <div className="banner-soft-fade absolute inset-0" aria-hidden="true" />

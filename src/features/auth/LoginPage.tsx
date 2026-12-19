@@ -89,8 +89,12 @@ export function LoginPage() {
       {/* Left Painterly Column */}
       <div className="relative lg:col-span-6 min-h-[260px] lg:min-h-screen overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-14">
         <img
-          src="/images/login-mumbai-dawn.jpg"
+          src="/images/login-mumbai-dawn.webp"
           alt="Luminous painterly Mumbai dawn with warm clouds and hazy waterfront"
+          width={864}
+          height={1152}
+          fetchPriority="high"
+          decoding="sync"
           className="absolute inset-0 h-full w-full object-cover object-bottom"
         />
         <div
