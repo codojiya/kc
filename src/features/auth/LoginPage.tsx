@@ -12,82 +12,98 @@ import {
   Hospital,
   LayoutGrid,
   Loader2,
+  Lock,
+  Mail,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 import { BrandWordmark } from '@/components/ui/brand';
 import { Button } from '@/components/ui/button';
 import { SimulatedChip } from '@/components/ui/status-badge';
+import { registerLocalAccount, signInLocalAccount } from '@/lib/auth/localAccounts';
+import { DEMO_PERSONAS } from '@/lib/auth/personas';
 import { cn } from '@/lib/utils';
 import { useDemoStore } from '@/state/useDemoStore';
 import { ROLE_META, Role } from '@/types/domain';
 
-const PERSONAS: {
-  role: Role;
-  badgeId: string;
-  shiftTag: string;
-  icon: typeof LayoutGrid;
-}[] = [
-  {
-    role: 'dispatcher',
-    badgeId: 'OP-MUM-01',
-    shiftTag: 'SHIFT-DEMO-07',
-    icon: LayoutGrid,
-  },
-  {
-    role: 'hospital',
-    badgeId: 'HRB-ED-04',
-    shiftTag: 'DESK-DEMO-01',
-    icon: Hospital,
-  },
-  {
-    role: 'ambulance',
-    badgeId: 'AMB-DEMO-01',
-    shiftTag: 'CREW-DEMO-03',
-    icon: Ambulance,
-  },
-  {
-    role: 'family',
-    badgeId: 'FAM-0427',
-    shiftTag: 'LINK-DEMO-27',
-    icon: Heart,
-  },
-];
+const ROLE_ICONS: Record<Role, typeof LayoutGrid> = {
+  dispatcher: LayoutGrid,
+  hospital: Hospital,
+  ambulance: Ambulance,
+  family: Heart,
+};
+
+type AuthMode = 'signin' | 'signup';
 
 export function LoginPage() {
   const router = useRouter();
   const enterSession = useDemoStore((s) => s.enterSession);
   const currentSession = useDemoStore((s) => s.session);
 
+  const [mode, setMode] = useState<AuthMode>('signin');
   const [role, setRole] = useState<Role>(currentSession?.role || 'dispatcher');
-  const [displayName, setDisplayName] = useState<string>('');
-  const [entering, setEntering] = useState(false);
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    document.title = 'Demo sign-in · GoldenHour';
+    document.title = 'Role sign-in · GoldenHour';
   }, []);
 
-  const activePersona = PERSONAS.find((p) => p.role === role) || PERSONAS[0];
-
-  const completeEntry = (isGuest: boolean) => {
-    setEntering(true);
-    const name = isGuest
-      ? ROLE_META[role].guestName
-      : displayName.trim() || ROLE_META[role].guestName;
-    window.setTimeout(() => {
-      enterSession(role, name, isGuest);
-      router.push(ROLE_META[role].defaultRoute);
-    }, 320);
+  const launchWorkspace = (targetRole: Role, name: string, isGuest: boolean) => {
+    enterSession(targetRole, name, isGuest);
+    router.push(ROLE_META[targetRole].defaultRoute);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    completeEntry(!displayName.trim());
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      if (mode === 'signup') {
+        const res = await registerLocalAccount({
+          email,
+          password,
+          displayName: displayName || ROLE_META[role].guestName,
+          role,
+        });
+        if (!res.ok || !res.account) {
+          setError(res.error || 'Could not create account.');
+          setSubmitting(false);
+          return;
+        }
+        launchWorkspace(res.account.role, res.account.displayName, false);
+        return;
+      }
+
+      const res = await signInLocalAccount({ email, password });
+      if (!res.ok || !res.account) {
+        setError(res.error || 'Invalid credentials.');
+        setSubmitting(false);
+        return;
+      }
+      launchWorkspace(res.account.role, res.account.displayName, false);
+    } catch {
+      setError('Something went wrong. Please try again or continue as guest.');
+      setSubmitting(false);
+    }
+  };
+
+  const handleGuest = () => {
+    setError(null);
+    setSubmitting(true);
+    window.setTimeout(() => {
+      launchWorkspace(role, ROLE_META[role].guestName, true);
+    }, 200);
   };
 
   return (
     <div className="min-h-screen bg-canvas grid grid-cols-1 lg:grid-cols-12">
       {/* Left Painterly Column */}
-      <div className="relative lg:col-span-6 min-h-[260px] lg:min-h-screen overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-14">
+      <div className="relative lg:col-span-6 min-h-[250px] lg:min-h-screen overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-14">
         <img
           src="/images/login-mumbai-dawn.webp"
           alt="Luminous painterly Mumbai dawn with warm clouds and hazy waterfront"
@@ -117,44 +133,80 @@ export function LoginPage() {
             A little clarity. When it matters most.
           </h1>
           <p className="mt-4 hidden sm:block text-base text-ink/80 leading-relaxed">
-            Pick a fictional role persona below to step straight into a populated Mumbai demo
-            workspace — no account, password or API keys required.
+            Sign in with your role to coordinate active cases, hospital readiness, ambulance routes,
+            and family arrival updates.
           </p>
         </div>
 
         <div className="relative z-10 hidden lg:block">
           <SimulatedChip
-            label="Mumbai edition · Interactive prototype"
+            label="Mumbai edition · Role-based workspace"
             className="bg-surface/90 backdrop-blur-sm"
           />
         </div>
       </div>
 
-      {/* Right Ivory Sign-In Form Column */}
+      {/* Right Role Sign-In Column */}
       <div className="lg:col-span-6 flex items-center justify-center p-6 sm:p-10 lg:p-12 bg-surface border-t lg:border-t-0 lg:border-l border-border">
         <div className="w-full max-w-[460px]">
           <BrandWordmark tone="dark" size="md" />
 
           <h2 className="mt-6 font-display text-[38px] sm:text-[44px] leading-[1.04] text-ink">
-            Welcome to GoldenHour.
+            {mode === 'signin' ? 'Sign in to GoldenHour.' : 'Create your role account.'}
           </h2>
           <p className="mt-1.5 text-[15px] text-muted">
-            Explore a better-prepared arrival.
+            {mode === 'signin'
+              ? 'Select your role or sign in with your local account.'
+              : 'Register a local account scoped to your selected role.'}
           </p>
 
-          <div className="mt-4">
-            <SimulatedChip label="Fake demo sign-in · No password required" />
+          {/* Sign in / Create account segmented toggle */}
+          <div
+            role="tablist"
+            aria-label="Authentication mode"
+            className="mt-5 grid grid-cols-2 rounded-full border border-border bg-canvas p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signin'}
+              onClick={() => {
+                setMode('signin');
+                setError(null);
+              }}
+              className={cn(
+                'h-9 rounded-full text-sm font-medium transition-colors',
+                mode === 'signin' ? 'bg-forest text-canvas shadow-soft' : 'text-muted hover:text-ink'
+              )}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signup'}
+              onClick={() => {
+                setMode('signup');
+                setError(null);
+              }}
+              className={cn(
+                'h-9 rounded-full text-sm font-medium transition-colors',
+                mode === 'signup' ? 'bg-forest text-canvas shadow-soft' : 'text-muted hover:text-ink'
+              )}
+            >
+              Create account
+            </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-            {/* One-click Fictional Persona Grid */}
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            {/* Role Selector Cards */}
             <div>
-              <span className="block text-sm font-medium text-ink mb-2.5">
-                Choose a demo persona
+              <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted mb-2">
+                Select role
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {PERSONAS.map((persona) => {
-                  const Icon = persona.icon;
+              <div className="grid grid-cols-2 gap-2">
+                {DEMO_PERSONAS.map((persona) => {
+                  const Icon = ROLE_ICONS[persona.role];
                   const active = role === persona.role;
                   return (
                     <button
@@ -163,31 +215,33 @@ export function LoginPage() {
                       onClick={() => setRole(persona.role)}
                       aria-pressed={active}
                       className={cn(
-                        'relative flex items-start gap-3 rounded-xl border p-3 text-left transition-all',
+                        'relative flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-all',
                         active
-                          ? 'border-emerald bg-sage/65 ring-1 ring-emerald/30'
+                          ? 'border-emerald bg-sage/70 ring-1 ring-emerald/25'
                           : 'border-border bg-canvas hover:border-[#C5CCC0]'
                       )}
                     >
                       <span
                         className={cn(
-                          'mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                          active ? 'bg-forest text-mint' : 'bg-surface border border-border text-forest'
+                          'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
+                          active
+                            ? 'bg-forest text-mint'
+                            : 'bg-surface border border-border text-forest'
                         )}
                       >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-ink truncate">
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-ink truncate">
                           {ROLE_META[persona.role].label}
-                        </p>
-                        <p className="text-[11px] font-mono text-muted">
+                        </span>
+                        <span className="block text-[10px] font-mono text-muted">
                           {persona.badgeId}
-                        </p>
-                      </div>
+                        </span>
+                      </span>
                       {active && (
                         <CheckCircle2
-                          className="absolute right-2.5 top-2.5 h-4 w-4 text-emerald"
+                          className="absolute right-2 top-2 h-3.5 w-3.5 text-emerald"
                           aria-hidden="true"
                         />
                       )}
@@ -195,74 +249,128 @@ export function LoginPage() {
                   );
                 })}
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted">
-                {ROLE_META[role].description}
-              </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-2">
+            {mode === 'signup' && (
+              <div>
                 <label
-                  htmlFor="demo-name"
+                  htmlFor="auth-name"
                   className="block text-sm font-medium text-ink mb-1.5"
                 >
-                  Display name <span className="font-normal text-muted">(optional)</span>
+                  Full name
                 </label>
-                <input
-                  id="demo-name"
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder={ROLE_META[role].guestName}
-                  className="w-full h-11 rounded-xl border border-border bg-canvas px-3.5 text-sm text-ink placeholder:text-muted/80 focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/25"
-                />
-              </div>
-              <div>
-                <span className="block text-sm font-medium text-ink mb-1.5">
-                  Demo pass
-                </span>
-                <div className="flex h-11 items-center rounded-xl border border-border bg-sage/45 px-3 font-mono text-xs text-forest">
-                  {activePersona.shiftTag}
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="auth-name"
+                    type="text"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder={ROLE_META[role].guestName}
+                    className="w-full h-11 rounded-xl border border-border bg-canvas pl-10 pr-3.5 text-sm text-ink placeholder:text-muted/80 focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/25"
+                  />
                 </div>
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="auth-email"
+                className="block text-sm font-medium text-ink mb-1.5"
+              >
+                Email
+              </label>
+              <div className="relative">
+                <Mail
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  id="auth-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@hospital.example"
+                  className="w-full h-11 rounded-xl border border-border bg-canvas pl-10 pr-3.5 text-sm text-ink placeholder:text-muted/80 focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/25"
+                />
               </div>
             </div>
 
+            <div>
+              <label
+                htmlFor="auth-password"
+                className="block text-sm font-medium text-ink mb-1.5"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <Lock
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'signin' ? 'Enter password' : 'At least 6 characters'}
+                  className="w-full h-11 rounded-xl border border-border bg-canvas pl-10 pr-3.5 text-sm text-ink placeholder:text-muted/80 focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/25"
+                />
+              </div>
+            </div>
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl border border-[#E4C5BC] bg-error-bg px-3.5 py-2.5 text-xs font-medium text-error-fg"
+              >
+                {error}
+              </p>
+            )}
+
             <div className="space-y-2.5 pt-1">
-              <Button type="submit" size="lg" className="w-full" disabled={entering}>
-                {entering ? (
+              <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+                {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Preparing demo workspace…
+                    Signing in…
                   </>
                 ) : (
                   <>
-                    Enter demo as {ROLE_META[role].shortLabel}
+                    {mode === 'signin'
+                      ? `Sign in as ${ROLE_META[role].shortLabel}`
+                      : `Create ${ROLE_META[role].shortLabel} account`}
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </>
                 )}
               </Button>
+
               <Button
                 type="button"
                 variant="secondary"
                 size="lg"
                 className="w-full"
-                disabled={entering}
-                onClick={() => completeEntry(true)}
+                disabled={submitting}
+                onClick={handleGuest}
               >
-                Continue as guest
+                Continue as guest ({ROLE_META[role].shortLabel})
               </Button>
             </div>
           </form>
 
-          <div className="mt-5 rounded-xl border border-border bg-canvas p-3.5 flex items-start gap-2.5">
+          <div className="mt-5 flex items-start gap-2.5 text-[11px] leading-relaxed text-muted">
             <ShieldCheck
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald"
               aria-hidden="true"
             />
-            <p className="text-xs leading-relaxed text-muted">
-              Simulated sign-in only — zero real credentials, OTP or external OAuth. Each tab stores
-              its selected role in <code className="text-ink">sessionStorage</code> and shares the
-              local demo dataset across same-origin tabs.
+            <p>
+              Prototype accounts are hashed with SHA-256 and stored locally in this browser only.
+              No external server or real credentials required — use sample details.
             </p>
           </div>
         </div>
