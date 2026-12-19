@@ -580,41 +580,47 @@ export function LandingPage() {
             One journey. <span className="italic text-mint">Everyone prepared.</span>
           </h2>
 
-          {/* Incoming / Accepted flow cards */}
-          <div className="mx-auto mt-10 flex max-w-[820px] flex-col md:flex-row items-stretch md:items-center justify-center gap-4">
-            <div className="flex-1 rounded-2xl border border-border/30 bg-surface p-5 text-ink shadow-frame">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted">Incoming patient</span>
-                <span className="rounded-full bg-sage px-2.5 py-0.5 text-[11px] font-medium text-forest">
-                  {heroCase.status === 'arrived' ? 'Arrived' : 'En route'}
-                </span>
-              </div>
-              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-sans text-xl font-semibold text-ink">
-                  Case {heroCase.id}
-                </p>
-                <span className="rounded-full bg-canvas border border-border px-2.5 py-0.5 text-xs text-muted">
-                  Age {heroCase.age} · Major trauma
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-muted">
-                ETA {heroCase.status === 'arrived' ? 'Arrived' : `${heroCase.etaMinutes} min`} ·{' '}
-                {heroHospital.name}
+          {/* Editorial Handover Ledger (directly on forest surface, no floating boxes) */}
+          <div className="mx-auto mt-12 max-w-[960px] border-y border-mint/20 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-mint/20">
+            <div className="py-7 md:pr-8">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint/75">
+                01 · Pre-alert logged
+              </p>
+              <p className="mt-2 font-display text-[38px] leading-none text-canvas">
+                {heroCase.id}
+              </p>
+              <p className="mt-2.5 text-sm text-canvas/75">
+                Age {heroCase.age} · Major trauma · Simulated adult
               </p>
             </div>
 
-            <ArrowRight
-              className="mx-auto h-5 w-5 shrink-0 rotate-90 md:rotate-0 text-mint"
-              aria-hidden="true"
-            />
+            <div className="py-7 md:px-8">
+              <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-mint">
+                <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true" />
+                02 · Hospital confirmed
+              </p>
+              <p className="mt-2 font-display text-[34px] leading-[1.06] text-canvas">
+                {heroHospital.shortName}
+              </p>
+              <p className="mt-2.5 text-sm text-canvas/75">
+                Receiving bay, trauma team and imaging ready
+              </p>
+            </div>
 
-            <div className="md:w-[250px] rounded-2xl border border-border/30 bg-surface p-5 text-ink shadow-frame">
-              <div className="flex items-center gap-2 text-emerald text-xs font-semibold">
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Hospital response
-              </div>
-              <p className="mt-2 font-sans text-xl font-semibold text-ink">Accepted</p>
-              <p className="mt-1 text-xs text-muted">Receiving team ready (demo)</p>
+            <div className="py-7 md:pl-8">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint/75">
+                03 · Arrival estimate
+              </p>
+              <p className="mt-2 font-display italic text-[38px] leading-none text-mint tabular-nums">
+                {heroCase.status === 'arrived'
+                  ? 'Arrived'
+                  : `${heroCase.etaMinutes} minutes`}
+              </p>
+              <p className="mt-2.5 text-sm text-canvas/75">
+                {heroCase.routeVariant === 'alternate'
+                  ? 'Alternate corridor · Closure simulated'
+                  : 'Primary coastal corridor · Sample ETA'}
+              </p>
             </div>
           </div>
 
