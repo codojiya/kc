@@ -20,7 +20,6 @@ import {
 import { BrandWordmark } from '@/components/ui/brand';
 import { Button } from '@/components/ui/button';
 import { SimulatedChip } from '@/components/ui/status-badge';
-import { registerLocalAccount, signInLocalAccount } from '@/lib/auth/localAccounts';
 import { DEMO_PERSONAS } from '@/lib/auth/personas';
 import { cn } from '@/lib/utils';
 import { useDemoStore } from '@/state/useDemoStore';
@@ -47,9 +46,13 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [backendOffline, setBackendOffline] = useState<boolean | null>(null);
 
   useEffect(() => {
     document.title = 'Role sign-in · GoldenHour';
+    fetch('/api/health')
+      .then((r) => setBackendOffline(!r.ok))
+      .catch(() => setBackendOffline(true));
   }, []);
 
   const launchWorkspace = (targetRole: Role, name: string, isGuest: boolean) => {
@@ -63,31 +66,46 @@ export function LoginPage() {
     setSubmitting(true);
 
     try {
-      if (mode === 'signup') {
-        const res = await registerLocalAccount({
-          email,
-          password,
-          displayName: displayName || ROLE_META[role].guestName,
-          role,
-        });
-        if (!res.ok || !res.account) {
-          setError(res.error || 'Could not create account.');
-          setSubmitting(false);
-          return;
-        }
-        launchWorkspace(res.account.role, res.account.displayName, false);
-        return;
-      }
+      const endpoint = mode === 'signup' ? '/api/auth/register' : '/api/auth/login';
+      const payload =
+        mode === 'signup'
+          ? {
+              email,
+              password,
+              displayName: displayName || ROLE_META[role].guestName,
+              role,
+            }
+          : { email, password };
 
-      const res = await signInLocalAccount({ email, password });
-      if (!res.ok || !res.account) {
-        setError(res.error || 'Invalid credentials.');
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        user?: { role: Role; displayName: string };
+      };
+
+      if (!response.ok || !data.user) {
+        if (response.status === 503) {
+          setBackendOffline(true);
+          setError(
+            data.error ||
+              'Currently backend server is down — please use Continue as guest.'
+          );
+        } else {
+          setError(data.error || 'Authentication failed.');
+        }
         setSubmitting(false);
         return;
       }
-      launchWorkspace(res.account.role, res.account.displayName, false);
+
+      launchWorkspace(data.user.role, data.user.displayName, false);
     } catch {
-      setError('Something went wrong. Please try again or continue as guest.');
+      setBackendOffline(true);
+      setError('Currently backend server is down — please use Continue as guest.');
       setSubmitting(false);
     }
   };
@@ -156,9 +174,19 @@ export function LoginPage() {
           </h2>
           <p className="mt-1.5 text-[15px] text-muted">
             {mode === 'signin'
-              ? 'Select your role or sign in with your local account.'
-              : 'Register a local account scoped to your selected role.'}
+              ? 'Select your role or sign in with your GoldenHour account.'
+              : 'Register a role account backed by Neon Postgres.'}
           </p>
+
+          {backendOffline && (
+            <div
+              role="status"
+              className="mt-4 rounded-xl border border-[#E7D49A] bg-warning-bg px-4 py-2.5 text-xs font-medium text-warning-fg"
+            >
+              Currently backend server is down — please use{' '}
+              <strong>Continue as guest</strong>.
+            </div>
+          )}
 
           {/* Sign in / Create account segmented toggle */}
           <div
@@ -369,8 +397,9 @@ export function LoginPage() {
               aria-hidden="true"
             />
             <p>
-              Prototype accounts are hashed with SHA-256 and stored locally in this browser only.
-              No external server or real credentials required — use sample details.
+              Account authentication connects to Neon Postgres API routes (
+              <code className="text-ink">/api/auth/*</code>) with scrypt hashing and HttpOnly
+              cookies. When the database is not connected, use <strong>Continue as guest</strong>.
             </p>
           </div>
         </div>
