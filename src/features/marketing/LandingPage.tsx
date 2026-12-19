@@ -449,9 +449,9 @@ export function LandingPage() {
 
       {/* Readiness Editorial Split */}
       <section className="px-6 sm:px-10 lg:px-14 py-16 lg:py-24 bg-canvas">
-        <div className="mx-auto max-w-content grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-frame border border-border bg-cloud-soft">
+        <div className="mx-auto max-w-content grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7">
+            <div className="relative overflow-hidden lg:-ml-6">
               <img
                 src="/images/clinician-morning.webp"
                 alt="Editorial portrait of an Indian emergency clinician in sage scrubs looking toward warm morning light"
@@ -459,12 +459,12 @@ export function LandingPage() {
                 height={825}
                 loading="lazy"
                 decoding="async"
-                className="aspect-[4/3] w-full object-cover object-top"
+                className="w-full h-auto scale-[1.06] object-cover object-top mix-blend-multiply [mask-image:radial-gradient(ellipse_88%_86%_at_50%_48%,black_64%,transparent_100%)]"
               />
             </div>
           </div>
 
-          <div className="lg:col-span-6 lg:pl-4">
+          <div className="lg:col-span-5">
             <h2 className="font-display text-[40px] sm:text-[52px] lg:text-[58px] leading-[1.02] text-ink">
               Ready is more than an empty bed.
             </h2>
