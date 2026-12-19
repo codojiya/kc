@@ -573,9 +573,9 @@ export function LandingPage() {
       {/* Deep Forest-Green Section */}
       <section
         id="explore-demo"
-        className="scroll-mt-24 bg-forest text-canvas px-6 sm:px-10 lg:px-14 py-20 lg:py-28"
+        className="scroll-mt-24 bg-forest text-canvas pt-20 lg:pt-28"
       >
-        <div className="mx-auto max-w-content">
+        <div className="mx-auto max-w-content px-6 sm:px-10 lg:px-14">
           <h2 className="font-display text-center text-[42px] sm:text-[56px] lg:text-[64px] leading-[1.02]">
             One journey. <span className="italic text-mint">Everyone prepared.</span>
           </h2>
@@ -660,19 +660,44 @@ export function LandingPage() {
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Second row: Handover editorial split */}
-          <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-mint/20 pt-14">
-            <div className="lg:col-span-5">
-              <h3 className="font-display text-[36px] sm:text-[46px] leading-[1.04] text-canvas">
+        {/* Full-bleed Team Handover Background Band */}
+        <div className="relative mt-16 lg:mt-20 min-h-[460px] lg:min-h-[540px] flex items-center overflow-hidden border-t border-mint/15">
+          <img
+            src="/images/team-handover.webp"
+            alt="Two Indian clinicians and an ambulance crew member calmly preparing beside a white ambulance in morning light"
+            width={1152}
+            height={864}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-[72%_35%]"
+          />
+          {/* Smooth forest-green left-to-right scrim for crisp editorial legibility */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-forest-deep/95 via-forest/75 to-forest-deep/15"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-forest-deep/65 via-transparent to-forest/40"
+          />
+
+          <div className="relative z-10 mx-auto w-full max-w-content px-6 sm:px-10 lg:px-14 py-16 lg:py-20 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+            <div className="max-w-[460px]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint">
+                Receiving hospital view
+              </p>
+              <h3 className="mt-3 font-display text-[40px] sm:text-[52px] leading-[1.02] text-canvas">
                 A better handover starts before arrival.
               </h3>
-              <p className="mt-4 max-w-[40ch] text-sm sm:text-[15px] leading-relaxed text-canvas/80">
+              <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-canvas/85">
                 Open the receiving hospital workspace to inspect pre-alerts, toggle readiness
                 resources and confirm preparation.
               </p>
               <div className="mt-7">
                 <Button
+                  size="lg"
                   variant="secondary"
                   className="bg-canvas text-ink hover:bg-sage border-transparent"
                   onClick={() => handleRoleEntry('hospital', '/demo/hospital')}
@@ -683,32 +708,19 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="relative overflow-hidden rounded-frame border border-mint/25 bg-forest-deep">
-                <img
-                  src="/images/team-handover.webp"
-                  alt="Two Indian clinicians and an ambulance crew member calmly preparing beside a white ambulance in morning light"
-                  width={1152}
-                  height={864}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[16/10] w-full object-cover object-center"
-                />
-                {/* Real HTML notification overlay */}
-                <div className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[300px] rounded-2xl border border-border/80 bg-surface/95 p-3.5 text-ink shadow-frame backdrop-blur-sm">
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald text-white">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-ink">
-                        Incoming case accepted
-                      </p>
-                      <p className="text-xs text-muted">
-                        ETA {heroCase.etaMinutes} min · Receiving team notified
-                      </p>
-                    </div>
-                  </div>
+            {/* Subtle live notification overlay */}
+            <div className="self-start lg:self-end rounded-2xl border border-border/80 bg-surface/95 px-4 py-3.5 text-ink shadow-frame backdrop-blur-sm">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald text-white">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    Incoming case accepted
+                  </p>
+                  <p className="text-xs text-muted">
+                    ETA {heroCase.etaMinutes} min · Receiving team notified
+                  </p>
                 </div>
               </div>
             </div>
