@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F8F7F2"/>
+  <rect x="40" y="40" width="1120" height="550" rx="28" fill="#073F32"/>
+  <circle cx="960" cy="180" r="220" fill="#9BD8BA" fill-opacity="0.1"/>
+  <circle cx="220" cy="520" r="180" fill="#E9DFC2" fill-opacity="0.08"/>
+  <g transform="translate(96 108)">
+    <path d="M8.5 21.5C8.5 16.806 12.306 13 17 13C21.694 13 25.5 16.806 25.5 21.5" fill="#9BD8BA" fill-opacity="0.25"/>
+    <path d="M11 21.5C11 18.186 13.686 15.5 17 15.5C20.314 15.5 23 18.186 23 21.5" stroke="#9BD8BA" stroke-width="2" stroke-linecap="round"/>
+    <path d="M17 7V10M9.8 10.6L11.8 12.6M24.2 10.6L22.2 12.6M6.2 17.5L8.9 18.2M27.8 17.5L25.1 18.2" stroke="#E9DFC2" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M5 24.2C9.5 24.2 11.4 21 17 21C22.6 21 24.5 24.2 29 24.2" stroke="#F8F7F2" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="44" y="26" fill="#F8F7F2" font-family="Georgia, serif" font-size="26">GoldenHour</text>
+  </g>
+  <text x="96" y="280" fill="#F8F7F2" font-family="Georgia, serif" font-size="78">Every minute matters.</text>
+  <text x="96" y="366" fill="#9BD8BA" font-family="Georgia, serif" font-style="italic" font-size="78">Make the next one count.</text>
+  <text x="96" y="438" fill="#E9EFE5" font-family="system-ui, sans-serif" font-size="26">Find a hospital that is ready. Help its team prepare before arrival.</text>
+  <rect x="96" y="484" width="380" height="44" rx="22" fill="#9BD8BA" fill-opacity="0.16" stroke="#9BD8BA" stroke-opacity="0.35"/>
+  <text x="120" y="513" fill="#E9EFE5" font-family="system-ui, sans-serif" font-size="18">Mumbai edition · Interactive prototype · Simulated data</text>
+</svg>

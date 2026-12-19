@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 38" fill="none">
+  <g transform="translate(2 3)">
+    <path d="M8.5 21.5C8.5 16.806 12.306 13 17 13C21.694 13 25.5 16.806 25.5 21.5" fill="#008964" fill-opacity="0.18"/>
+    <path d="M11 21.5C11 18.186 13.686 15.5 17 15.5C20.314 15.5 23 18.186 23 21.5" stroke="#073F32" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M17 7.5V10.5M9.8 10.6L11.8 12.6M24.2 10.6L22.2 12.6M6.2 17.5L8.9 18.2M27.8 17.5L25.1 18.2" stroke="#008964" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M5 24.2C9.5 24.2 11.4 21 17 21C22.6 21 24.5 24.2 29 24.2" stroke="#073F32" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <text x="40" y="27" fill="#20251F" font-family="Georgia, 'Times New Roman', serif" font-size="23" letter-spacing="-0.3">GoldenHour</text>
+</svg>
