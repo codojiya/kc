@@ -271,7 +271,7 @@ export function LandingPage() {
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[15px] sm:text-base font-medium text-ink">
             <button
               type="button"
-              onClick={() => handleRoleEntry('dispatcher', '/demo/dispatch')}
+              onClick={() => router.push('/login')}
               className="transition-colors hover:text-emerald"
             >
               Dispatch
@@ -279,7 +279,7 @@ export function LandingPage() {
             <span className="text-border" aria-hidden="true">/</span>
             <button
               type="button"
-              onClick={() => handleRoleEntry('ambulance', '/demo/ambulance')}
+              onClick={() => router.push('/login')}
               className="transition-colors hover:text-emerald"
             >
               Ambulance crew
@@ -287,7 +287,7 @@ export function LandingPage() {
             <span className="text-border" aria-hidden="true">/</span>
             <button
               type="button"
-              onClick={() => handleRoleEntry('hospital', '/demo/hospital')}
+              onClick={() => router.push('/login')}
               className="transition-colors hover:text-emerald"
             >
               Receiving hospital
@@ -295,7 +295,7 @@ export function LandingPage() {
             <span className="text-border" aria-hidden="true">/</span>
             <button
               type="button"
-              onClick={() => handleRoleEntry('family', `/demo/family/${heroCase.id}`)}
+              onClick={() => router.push('/login')}
               className="transition-colors hover:text-emerald"
             >
               Family
@@ -307,14 +307,14 @@ export function LandingPage() {
             <div
               role="button"
               tabIndex={0}
-              onClick={() => handleRoleEntry('dispatcher', '/demo/dispatch')}
+              onClick={() => router.push('/login')}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  handleRoleEntry('dispatcher', '/demo/dispatch');
+                  router.push('/login');
                 }
               }}
-              aria-label="Open GoldenHour guest dispatch workspace"
+              aria-label="Open GoldenHour demo sign-in page"
               className="group relative mx-auto max-w-[1060px] cursor-pointer overflow-hidden rounded-frame border border-border/90 p-5 sm:p-8 lg:p-10 shadow-frame transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-emerald"
             >
               {/* Soft painterly foliage backdrop */}
