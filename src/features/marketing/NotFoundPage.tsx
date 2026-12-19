@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { BrandWordmark } from '@/components/ui/brand';
 import { Button } from '@/components/ui/button';
@@ -19,13 +21,13 @@ export function NotFoundPage() {
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Button asChild size="lg" variant="secondary">
-          <Link to="/">
+          <Link href="/">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Home
           </Link>
         </Button>
         <Button asChild size="lg">
-          <Link to="/demo/dispatch">
+          <Link href="/demo/dispatch">
             Open live demo
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>

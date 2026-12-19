@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CheckCircle2, Compass, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDemoStore } from '@/state/useDemoStore';
@@ -35,7 +37,7 @@ const TOUR_STEPS = [
 ];
 
 export function GuidedTourBanner() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const step = useDemoStore((s) => s.dataset.scenario.guidedTourStep);
   const setGuidedTourStep = useDemoStore((s) => s.setGuidedTourStep);
   const closeGuidedDemo = useDemoStore((s) => s.closeGuidedDemo);
@@ -52,14 +54,14 @@ export function GuidedTourBanner() {
     }
     const nextIdx = clampedStep + 1;
     setGuidedTourStep(nextIdx);
-    navigate(TOUR_STEPS[nextIdx].route);
+    router.push(TOUR_STEPS[nextIdx].route);
   };
 
   const handleBack = () => {
     if (clampedStep <= 0) return;
     const prevIdx = clampedStep - 1;
     setGuidedTourStep(prevIdx);
-    navigate(TOUR_STEPS[prevIdx].route);
+    router.push(TOUR_STEPS[prevIdx].route);
   };
 
   return (

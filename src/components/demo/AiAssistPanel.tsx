@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -8,7 +10,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { evaluateHospitalForCase } from '@/lib/status';
+import { generateHandoverBrief } from '@/lib/ml/briefGenerator';
+import { estimateCorridorEta } from '@/lib/ml/etaEstimator';
+import { rankHospitalsForCase } from '@/lib/ml/hospitalRanker';
 import { cn } from '@/lib/utils';
 import { useDemoStore } from '@/state/useDemoStore';
 import type { CaseRecord } from '@/types/domain';
@@ -23,49 +27,33 @@ export function AiAssistPanel({ activeCase }: AiAssistPanelProps) {
   const [briefGenerated, setBriefGenerated] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const scoredHospitals = useMemo(() => {
-    return dataset.hospitals
-      .map((h) => {
-        const evalInfo = evaluateHospitalForCase(
-          h,
-          activeCase,
-          dataset.scenario.roadClosureActive
-        );
-        const pathwayScore = h.capabilities.includes(activeCase.pathway) ? 35 : 8;
-        const resourceScore =
-          (h.resources.receivingBay ? 15 : 0) +
-          (activeCase.pathway === 'trauma'
-            ? (h.resources.traumaTeam ? 15 : 0) + (h.resources.imaging ? 10 : 0)
-            : 25);
-        const freshnessScore = h.isStale ? 4 : 15;
-        const etaScore = Math.max(0, Math.round(10 - (evalInfo.effectiveEta - 8) * 0.45));
-        const total = Math.min(99, pathwayScore + resourceScore + freshnessScore + etaScore);
+  const ranked = useMemo(
+    () =>
+      rankHospitalsForCase(
+        dataset.hospitals,
+        activeCase,
+        dataset.scenario.roadClosureActive
+      ).slice(0, 3),
+    [dataset.hospitals, activeCase, dataset.scenario.roadClosureActive]
+  );
 
-        return {
-          hospital: h,
-          evalInfo,
-          score: total,
-          breakdown: { pathwayScore, resourceScore, freshnessScore, etaScore },
-        };
-      })
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3);
-  }, [dataset.hospitals, activeCase, dataset.scenario.roadClosureActive]);
-
-  const topCandidate = scoredHospitals[0];
+  const topCandidate = ranked[0];
   const assignedHospital = dataset.hospitals.find(
     (h) => h.id === activeCase.assignedHospitalId
   );
+  const etaInfo = assignedHospital
+    ? estimateCorridorEta(
+        assignedHospital,
+        activeCase,
+        dataset.scenario.roadClosureActive
+      )
+    : undefined;
 
-  const handoverBriefText = `GoldenHour Pre-Alert Brief (SIMULATED DEMO)
-Case: ${activeCase.id} | Unit: ${activeCase.ambulanceId}
-Patient: ${activeCase.patientLabel}, Age ${activeCase.age ?? 'N/A'}
-Report: ${activeCase.complaint}
-Requested: ${activeCase.requestedResources.join(', ')}
-Destination: ${assignedHospital?.name ?? activeCase.assignedHospitalId}
-Route: ${activeCase.routeVariant === 'alternate' ? 'Alternate corridor (closure active)' : 'Primary illustrative corridor'}
-ETA: ${activeCase.status === 'arrived' ? 'Arrived' : `${activeCase.etaMinutes} min (simulated)`}
-Note: Non-clinical prototype brief — synthetic data only.`;
+  const handoverBriefText = generateHandoverBrief(
+    activeCase,
+    assignedHospital,
+    topCandidate?.rawScore
+  );
 
   const handleCopy = async () => {
     try {
@@ -93,12 +81,12 @@ Note: Non-clinical prototype brief — synthetic data only.`;
                 Coordination Assist
               </h2>
               <span className="rounded-full border border-emerald/30 bg-sage px-2.5 py-0.5 text-[11px] font-medium text-forest">
-                Simulated AI · Deterministic Demo
+                TypeScript Scoring Engine · Demo
               </span>
             </div>
             <p className="mt-1 text-xs text-muted">
-              Rule-based fit scores and draft pre-alert briefs derived live from browser state.
-              Not clinical advice.
+              Deterministic multi-criteria ranker with exponential freshness decay and softmax fit
+              probabilities. Not clinical advice.
             </p>
           </div>
         </div>
@@ -123,12 +111,14 @@ Note: Non-clinical prototype brief — synthetic data only.`;
                 <>
                   <strong>Resource conflict detected:</strong> {assignedHospital?.name} withdrew a
                   required resource. Suggested next ready option:{' '}
-                  <strong>{topCandidate.hospital.name}</strong> (fit score {topCandidate.score}/100).
+                  <strong>{topCandidate.hospital.name}</strong> (fit score {topCandidate.rawScore}
+                  /100).
                 </>
               ) : (
                 <>
-                  <strong>Corridor shift detected:</strong> Alternate route adds ~6 min to{' '}
-                  {activeCase.id} (14 → 20 min). Receiving team notification recommended.
+                  <strong>Corridor shift detected:</strong> {etaInfo?.corridorLabel} adds +
+                  {etaInfo?.closurePenaltyMinutes ?? 6} min ({etaInfo?.lowerBoundMinutes}–
+                  {etaInfo?.upperBoundMinutes} min window). Notify receiving team.
                 </>
               )}
             </span>
@@ -149,27 +139,25 @@ Note: Non-clinical prototype brief — synthetic data only.`;
 
       {/* Fit Score Breakdown */}
       <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
-        {scoredHospitals.map((item, idx) => (
+        {ranked.map((item, idx) => (
           <div
             key={item.hospital.id}
             className={cn(
               'rounded-xl border p-4 transition-colors',
-              idx === 0
-                ? 'border-emerald/45 bg-sage/45'
-                : 'border-border bg-canvas'
+              idx === 0 ? 'border-emerald/45 bg-sage/45' : 'border-border bg-canvas'
             )}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-                  #{idx + 1} Demo fit
+                  #{idx + 1} · {Math.round(item.softmaxProbability * 100)}% relative fit
                 </p>
                 <p className="mt-0.5 text-sm font-semibold text-ink truncate">
                   {item.hospital.shortName}
                 </p>
               </div>
               <span className="font-sans text-xl font-semibold text-forest shrink-0">
-                {item.score}
+                {item.rawScore}
                 <span className="text-xs font-normal text-muted">/100</span>
               </span>
             </div>
@@ -180,19 +168,28 @@ Note: Non-clinical prototype brief — synthetic data only.`;
                   'h-full rounded-full transition-all duration-300',
                   idx === 0 ? 'bg-emerald' : 'bg-forest/55'
                 )}
-                style={{ width: `${item.score}%` }}
+                style={{ width: `${item.rawScore}%` }}
               />
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-1 text-[11px] text-muted">
-              <span>{item.evalInfo.effectiveEta} min ETA</span>
+            <div className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-muted">
+              {item.attributions.map((attr) => (
+                <div key={attr.label} className="flex items-center justify-between gap-1">
+                  <span>{attr.label}</span>
+                  <span className="font-medium text-ink">+{attr.contribution}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-2.5 flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted">
+              <span>{item.features.effectiveEtaMinutes} min ETA</span>
               <span className="inline-flex items-center gap-1 text-forest font-medium">
                 {item.hospital.isStale ? (
                   'Verify stale tag'
                 ) : (
                   <>
                     <CheckCircle2 className="h-3 w-3 text-emerald" aria-hidden="true" />
-                    Fresh tag
+                    {Math.round(item.features.freshnessScore * 100)}% fresh
                   </>
                 )}
               </span>

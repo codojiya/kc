@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'next/navigation';
 import { CheckCircle2, Clock3, ShieldCheck } from 'lucide-react';
 import { AppShell } from '@/components/demo/AppShell';
 import { Button } from '@/components/ui/button';
@@ -14,7 +16,8 @@ import { cn, formatRelativeAge } from '@/lib/utils';
 import { useDemoStore } from '@/state/useDemoStore';
 
 export function FamilyPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const params = useParams<{ caseId: string }>();
+  const caseId = params?.caseId;
   const dataset = useDemoStore((s) => s.dataset);
   const [detailsOpen, setDetailsOpen] = useState(false);
 

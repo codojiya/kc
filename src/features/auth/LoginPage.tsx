@@ -1,5 +1,8 @@
+'use client';
+
 import { FormEvent, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Ambulance,
   ArrowLeft,
@@ -51,7 +54,7 @@ const PERSONAS: {
 ];
 
 export function LoginPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const enterSession = useDemoStore((s) => s.enterSession);
   const currentSession = useDemoStore((s) => s.session);
 
@@ -72,7 +75,7 @@ export function LoginPage() {
       : displayName.trim() || ROLE_META[role].guestName;
     window.setTimeout(() => {
       enterSession(role, name, isGuest);
-      navigate(ROLE_META[role].defaultRoute);
+      router.push(ROLE_META[role].defaultRoute);
     }, 320);
   };
 
@@ -97,7 +100,7 @@ export function LoginPage() {
 
         <div className="relative z-10">
           <Link
-            to="/"
+            href="/"
             className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/90 px-3.5 py-2 text-xs font-medium text-ink shadow-soft backdrop-blur-sm transition-colors hover:bg-surface"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

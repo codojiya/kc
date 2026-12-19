@@ -1,5 +1,8 @@
+'use client';
+
 import { FormEvent, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Activity,
   AlertTriangle,
@@ -36,7 +39,7 @@ import { useDemoStore } from '@/state/useDemoStore';
 import type { PathwayTag } from '@/types/domain';
 
 export function DispatchPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const dataset = useDemoStore((s) => s.dataset);
   const selectCase = useDemoStore((s) => s.selectCase);
   const createCase = useDemoStore((s) => s.createCase);
@@ -298,13 +301,13 @@ export function DispatchPage() {
                     variant="secondary"
                     onClick={() => {
                       switchRole('hospital');
-                      navigate('/demo/hospital');
+                      router.push('/demo/hospital');
                     }}
                   >
                     Receiving view
                   </Button>
                   <Button size="sm" asChild>
-                    <Link to={`/demo/cases/${selectedCase.id}`}>
+                    <Link href={`/demo/cases/${selectedCase.id}`}>
                       Open case
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
@@ -348,7 +351,7 @@ export function DispatchPage() {
               Ranked hospitals ({getPathwayLabel(selectedCase?.pathway || 'trauma')})
             </h2>
             <Link
-              to="/demo/hospitals"
+              href="/demo/hospitals"
               className="text-xs font-medium text-forest hover:underline inline-flex items-center gap-1"
             >
               View all 8

@@ -1,5 +1,8 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import * as Accordion from '@radix-ui/react-accordion';
 import {
   Activity,
@@ -59,7 +62,7 @@ const FAQ_ITEMS = [
 ];
 
 export function LandingPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const dataset = useDemoStore((s) => s.dataset);
   const enterSession = useDemoStore((s) => s.enterSession);
   const startGuidedDemo = useDemoStore((s) => s.startGuidedDemo);
@@ -80,13 +83,13 @@ export function LandingPage() {
 
   const handleRoleEntry = (role: Role, route: string) => {
     enterSession(role, undefined, true);
-    navigate(route);
+    router.push(route);
   };
 
   const handleStartGuided = () => {
     enterSession('dispatcher', undefined, true);
     startGuidedDemo();
-    navigate('/demo/dispatch');
+    router.push('/demo/dispatch');
   };
 
   const scrollToSection = (id: string) => {
@@ -100,7 +103,7 @@ export function LandingPage() {
       {/* Floating Pill Navigation */}
       <header className="fixed left-0 right-0 top-5 z-40 px-4 sm:px-6">
         <div className="mx-auto flex h-14 max-w-nav items-center justify-between rounded-full border border-border bg-[#FFFEFA] px-4 sm:px-5 shadow-nav">
-          <Link to="/" aria-label="GoldenHour home" className="shrink-0">
+          <Link href="/" aria-label="GoldenHour home" className="shrink-0">
             <BrandWordmark tone="dark" size="sm" />
           </Link>
 
@@ -135,7 +138,7 @@ export function LandingPage() {
             <Button
               size="sm"
               className="h-9 px-4"
-              onClick={() => navigate('/login')}
+              onClick={() => router.push('/login')}
             >
               Enter demo
             </Button>
@@ -145,7 +148,7 @@ export function LandingPage() {
             <Button
               size="sm"
               className="h-9 px-3.5 text-xs"
-              onClick={() => navigate('/login')}
+              onClick={() => router.push('/login')}
             >
               Enter demo
             </Button>
@@ -898,7 +901,7 @@ export function LandingPage() {
                   </button>
                 </li>
                 <li>
-                  <Link to="/login" className="hover:text-forest">
+                  <Link href="/login" className="hover:text-forest">
                     Demo sign-in
                   </Link>
                 </li>

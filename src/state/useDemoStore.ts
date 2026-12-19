@@ -1,9 +1,9 @@
 import { create } from 'zustand';
+import { createDemoSession, loadTabSession, saveTabSession } from '@/lib/auth/session';
 import {
   CHANNEL_NAME,
   createSeedDataset,
   isValidDataset,
-  SESSION_KEY,
   STORAGE_KEY,
 } from '@/data/seed';
 import { makeId } from '@/lib/utils';
@@ -31,6 +31,9 @@ let sessionStorageAvailable = true;
 let channel: BroadcastChannel | null = null;
 
 function readInitialDataset(): DemoDataset {
+  if (typeof window === 'undefined') {
+    return createSeedDataset();
+  }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
@@ -73,36 +76,12 @@ function writeDataset(dataset: DemoDataset): void {
 }
 
 function readInitialSession(): MockSession | null {
-  try {
-    const raw = window.sessionStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<MockSession>;
-    if (!parsed.role || !ROLE_META[parsed.role]) return null;
-    return {
-      role: parsed.role,
-      displayName: parsed.displayName || ROLE_META[parsed.role].guestName,
-      isGuest: Boolean(parsed.isGuest),
-      hospitalId: parsed.hospitalId || 'H001',
-      ambulanceId: parsed.ambulanceId || 'AMB-DEMO-01',
-      familyCaseId: parsed.familyCaseId || 'GH-0427',
-      enteredAt: parsed.enteredAt || new Date().toISOString(),
-    };
-  } catch {
-    sessionStorageAvailable = false;
-    return null;
-  }
+  return loadTabSession();
 }
 
 function writeSession(session: MockSession | null): void {
-  try {
-    if (session) {
-      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } else {
-      window.sessionStorage.removeItem(SESSION_KEY);
-    }
-  } catch {
-    sessionStorageAvailable = false;
-  }
+  const ok = saveTabSession(session);
+  if (!ok) sessionStorageAvailable = false;
 }
 
 function appendEvent(
@@ -208,16 +187,12 @@ export const useDemoStore = create<DemoStoreState>((set, get) => {
     clearNotice: () => set({ notice: null }),
 
     enterSession: (role, displayName, isGuest = false) => {
-      const cleanName = displayName?.trim() || ROLE_META[role].guestName;
-      const session: MockSession = {
+      const session = createDemoSession(
         role,
-        displayName: cleanName,
+        displayName,
         isGuest,
-        hospitalId: 'H001',
-        ambulanceId: 'AMB-DEMO-01',
-        familyCaseId: get().dataset.selectedCaseId || 'GH-0427',
-        enteredAt: new Date().toISOString(),
-      };
+        get().dataset.selectedCaseId || 'GH-0427'
+      );
       writeSession(session);
       set({ session, storageFallback: !storageAvailable || !sessionStorageAvailable });
       return session;

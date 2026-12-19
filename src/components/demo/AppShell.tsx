@@ -1,5 +1,8 @@
+'use client';
+
 import { ReactNode, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   Activity,
@@ -48,8 +51,8 @@ export function AppShell({
   children,
   showScenarioBar = true,
 }: AppShellProps) {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname() || '';
+  const router = useRouter();
 
   const session = useDemoStore((s) => s.session);
   const dataset = useDemoStore((s) => s.dataset);
@@ -96,40 +99,40 @@ export function AppShell({
       label: 'Overview',
       to: '/demo/dispatch',
       icon: LayoutGrid,
-      active: location.pathname === '/demo/dispatch',
+      active: pathname === '/demo/dispatch',
     },
     {
       label: 'Live cases',
       to: `/demo/cases/${selectedCaseId}`,
       icon: Activity,
-      active: location.pathname.startsWith('/demo/cases/'),
+      active: pathname.startsWith('/demo/cases/'),
     },
     {
       label: 'Hospitals',
       to: '/demo/hospitals',
       icon: HospitalIcon,
-      active: location.pathname === '/demo/hospitals',
+      active: pathname === '/demo/hospitals',
     },
     {
       label: 'Mobile mockup',
       to: '/demo/mobile',
       icon: Smartphone,
-      active: location.pathname === '/demo/mobile',
+      active: pathname === '/demo/mobile',
     },
     {
       label: 'Activity',
       to: '/demo/activity',
       icon: Clock3,
-      active: location.pathname === '/demo/activity',
+      active: pathname === '/demo/activity',
     },
   ];
 
   const handleRoleSwitch = (nextRole: Role) => {
     switchRole(nextRole);
     if (nextRole === 'family') {
-      navigate(`/demo/family/${selectedCaseId}`);
+      router.push(`/demo/family/${selectedCaseId}`);
     } else {
-      navigate(ROLE_META[nextRole].defaultRoute);
+      router.push(ROLE_META[nextRole].defaultRoute);
     }
   };
 
@@ -138,7 +141,7 @@ export function AppShell({
       {/* Desktop Forest Sidebar */}
       <aside className="hidden lg:flex w-[224px] shrink-0 flex-col bg-forest text-canvas sticky top-0 h-screen">
         <div className="px-5 pt-6 pb-5">
-          <Link to="/" aria-label="GoldenHour landing page">
+          <Link href="/" aria-label="GoldenHour landing page">
             <BrandWordmark tone="light" size="sm" />
           </Link>
         </div>
@@ -149,7 +152,7 @@ export function AppShell({
             return (
               <Link
                 key={item.to}
-                to={item.to}
+                href={item.to}
                 className={cn(
                   'flex min-h-[42px] items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors',
                   item.active
@@ -177,10 +180,10 @@ export function AppShell({
               const targetRoute =
                 r === 'family' ? `/demo/family/${selectedCaseId}` : ROLE_META[r].defaultRoute;
               const isCurrentRoute =
-                (r === 'dispatcher' && location.pathname === '/demo/dispatch') ||
-                (r === 'hospital' && location.pathname === '/demo/hospital') ||
-                (r === 'ambulance' && location.pathname === '/demo/ambulance') ||
-                (r === 'family' && location.pathname.startsWith('/demo/family/'));
+                (r === 'dispatcher' && pathname === '/demo/dispatch') ||
+                (r === 'hospital' && pathname === '/demo/hospital') ||
+                (r === 'ambulance' && pathname === '/demo/ambulance') ||
+                (r === 'family' && pathname.startsWith('/demo/family/'));
 
               return (
                 <button
@@ -211,7 +214,7 @@ export function AppShell({
             </p>
           </div>
           <Link
-            to="/"
+            href="/"
             className="flex min-h-[36px] items-center justify-center rounded-full border border-mint/25 px-3 text-xs font-medium text-canvas/85 transition-colors hover:bg-mint/10"
           >
             Back to landing page
@@ -225,7 +228,7 @@ export function AppShell({
         <header className="sticky top-0 z-30 border-b border-border bg-canvas/95 backdrop-blur-md">
           <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-3.5">
             <div className="flex items-center gap-3 min-w-0">
-              <Link to="/" className="lg:hidden shrink-0" aria-label="GoldenHour home">
+              <Link href="/" className="lg:hidden shrink-0" aria-label="GoldenHour home">
                 <BrandWordmark tone="dark" size="sm" />
               </Link>
               <div className="hidden lg:flex items-center gap-3">
@@ -313,7 +316,7 @@ export function AppShell({
                       Reset demo data
                     </DropdownMenu.Item>
                     <DropdownMenu.Item
-                      onSelect={() => navigate('/')}
+                      onSelect={() => router.push('/')}
                       className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-xl px-3 text-sm text-ink outline-none focus:bg-sage"
                     >
                       <SlidersHorizontal className="h-4 w-4 text-muted" aria-hidden="true" />
@@ -322,7 +325,7 @@ export function AppShell({
                     <DropdownMenu.Item
                       onSelect={() => {
                         logoutSession();
-                        navigate('/login');
+                        router.push('/login');
                       }}
                       className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-xl px-3 text-sm text-error-fg outline-none focus:bg-error-bg/70"
                     >
@@ -427,32 +430,32 @@ export function AppShell({
             label: 'Dispatch',
             to: '/demo/dispatch',
             icon: LayoutGrid,
-            active: location.pathname === '/demo/dispatch',
+            active: pathname === '/demo/dispatch',
           },
           {
             label: 'Hospital',
             to: '/demo/hospital',
             icon: HospitalIcon,
-            active: location.pathname === '/demo/hospital',
+            active: pathname === '/demo/hospital',
           },
           {
             label: 'Crew',
             to: '/demo/ambulance',
             icon: Ambulance,
-            active: location.pathname === '/demo/ambulance',
+            active: pathname === '/demo/ambulance',
           },
           {
             label: 'Family',
             to: `/demo/family/${selectedCaseId}`,
             icon: Heart,
-            active: location.pathname.startsWith('/demo/family/'),
+            active: pathname.startsWith('/demo/family/'),
           },
         ].map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.to}
-              to={item.to}
+              href={item.to}
               className={cn(
                 'flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors',
                 item.active ? 'text-forest bg-sage/65' : 'text-muted hover:text-ink'

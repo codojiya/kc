@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Clock3, RefreshCw, Search, ShieldAlert, XCircle } from 'lucide-react';
 import { AppShell } from '@/components/demo/AppShell';

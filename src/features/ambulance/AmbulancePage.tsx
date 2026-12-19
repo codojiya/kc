@@ -1,5 +1,7 @@
+'use client';
+
 import { FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -24,7 +26,7 @@ import { formatRelativeAge } from '@/lib/utils';
 import { useDemoStore } from '@/state/useDemoStore';
 
 export function AmbulancePage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const dataset = useDemoStore((s) => s.dataset);
   const toggleJourneyPlayback = useDemoStore((s) => s.toggleJourneyPlayback);
   const markArrived = useDemoStore((s) => s.markArrived);
@@ -130,7 +132,7 @@ export function AmbulancePage() {
               type="button"
               onClick={() => {
                 switchRole('hospital');
-                navigate('/demo/hospital');
+                router.push('/demo/hospital');
               }}
               className="text-xs font-medium text-forest hover:underline shrink-0"
             >

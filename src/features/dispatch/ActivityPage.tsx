@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { Clock3, RotateCcw } from 'lucide-react';
 import { AppShell } from '@/components/demo/AppShell';

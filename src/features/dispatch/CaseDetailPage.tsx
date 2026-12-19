@@ -1,4 +1,7 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -17,8 +20,9 @@ import { formatClockTime, formatRelativeAge } from '@/lib/utils';
 import { useDemoStore } from '@/state/useDemoStore';
 
 export function CaseDetailPage() {
-  const { caseId } = useParams<{ caseId: string }>();
-  const navigate = useNavigate();
+  const params = useParams<{ caseId: string }>();
+  const caseId = params?.caseId;
+  const router = useRouter();
 
   const dataset = useDemoStore((s) => s.dataset);
   const acceptCase = useDemoStore((s) => s.acceptCase);
@@ -45,7 +49,7 @@ export function CaseDetailPage() {
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <Link
-          to="/demo/dispatch"
+          href="/demo/dispatch"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-forest hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -57,7 +61,7 @@ export function CaseDetailPage() {
             variant="secondary"
             onClick={() => {
               switchRole('family');
-              navigate(`/demo/family/${record.id}`);
+              router.push(`/demo/family/${record.id}`);
             }}
           >
             <Heart className="h-3.5 w-3.5" aria-hidden="true" />
@@ -68,7 +72,7 @@ export function CaseDetailPage() {
             variant="secondary"
             onClick={() => {
               switchRole('ambulance');
-              navigate('/demo/ambulance');
+              router.push('/demo/ambulance');
             }}
           >
             <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
