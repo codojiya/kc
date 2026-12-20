@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="GoldenHour Backend and Client Infrastructure Architecture">
+  <defs>
+    <style>
+      .title { font: 700 26px Georgia, 'Times New Roman', serif; fill: #20251F; }
+      .sub { font: 500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #5A6358; }
+      .kicker { font: 700 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; letter-spacing: 1.6px; fill: #008964; }
+      .box-title { font: 700 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #20251F; }
+      .box-title-w { font: 700 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #F8F7F2; }
+      .body { font: 500 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #4E584D; }
+      .body-w { font: 500 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #CBE6D9; }
+      .mono { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #073F32; }
+      .mono-w { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #9BD8BA; }
+      .edge-label { font: 600 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #4A5449; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#073F32"/>
+    </marker>
+    <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#008964"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9z" fill="#9A6E0E"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="660" rx="20" fill="#F8F7F2"/>
+  <rect x="1" y="1" width="1198" height="658" rx="19" fill="none" stroke="#E0E4DA" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="46" class="kicker">GOLDENHOUR · SYSTEM ARCHITECTURE</text>
+  <text x="48" y="76" class="title">Hybrid Next.js 15 Backend &amp; Local-First Demo Infrastructure</text>
+  <text x="48" y="96" class="sub">Dual-path execution: full Neon Postgres + Drizzle API layer when DATABASE_URL is configured; resilient guest fallback with cross-tab sync when unset.</text>
+  <line x1="48" y1="114" x2="1152" y2="114" stroke="#E2E5DC" stroke-width="1"/>
+
+  <!-- Column 1: Client / Browser -->
+  <rect x="48" y="138" width="286" height="476" rx="16" fill="#FFFFFF" stroke="#D7DDD2" stroke-width="1.2"/>
+  <text x="68" y="164" class="kicker">1 · CLIENT RUNTIME (BROWSER)</text>
+
+  <!-- Role Workspaces -->
+  <rect x="68" y="180" width="246" height="122" rx="12" fill="#F4F6F1" stroke="#D7DDD2"/>
+  <text x="84" y="202" class="box-title">Next.js 15 App Router Views</text>
+  <text x="84" y="222" class="mono">/          · Editorial Landing</text>
+  <text x="84" y="240" class="mono">/login     · Role Sign-In / Guest</text>
+  <text x="84" y="258" class="mono">/demo/dispatch · hospital · mobile</text>
+  <text x="84" y="276" class="mono">/demo/ambulance · family/[caseId]</text>
+  <text x="84" y="294" class="mono">/demo/hospitals · activity · cases</text>
+
+  <!-- Client State -->
+  <rect x="68" y="318" width="246" height="120" rx="12" fill="#073F32"/>
+  <text x="84" y="342" class="box-title-w">Zustand Store + Local Sync</text>
+  <text x="84" y="364" class="mono-w">localStorage: goldenhour.demo.v1</text>
+  <text x="84" y="382" class="mono-w">sessionStorage: goldenhour.session.v1</text>
+  <text x="84" y="400" class="mono-w">BroadcastChannel: goldenhour.sync.v1</text>
+  <text x="84" y="422" class="body-w">Cross-tab instant updates + offline queue</text>
+
+  <!-- Client ML & Map -->
+  <rect x="68" y="454" width="246" height="140" rx="12" fill="#E9EFE5" stroke="#C5D7C6"/>
+  <text x="84" y="476" class="box-title">In-Browser Compute &amp; Maps</text>
+  <text x="84" y="498" class="body">• ML Scoring Engine (src/lib/ml/*)</text>
+  <text x="84" y="516" class="body">  weights + exp decay + softmax (O(N))</text>
+  <text x="84" y="534" class="body">• Leaflet Interactive Mumbai Map</text>
+  <text x="84" y="552" class="body">  tile.openstreetmap.org (no API key)</text>
+  <text x="84" y="570" class="body">• GSAP ScrollTrigger + WebP/sm.webp</text>
+
+  <!-- Column 2: Next.js Server / API Layer -->
+  <rect x="386" y="138" width="380" height="476" rx="16" fill="#FFFFFF" stroke="#D7DDD2" stroke-width="1.2"/>
+  <text x="406" y="164" class="kicker">2 · VERCEL / NEXT.JS SERVER API LAYER</text>
+
+  <!-- Auth Routes -->
+  <rect x="406" y="180" width="340" height="156" rx="12" fill="#F8F7F2" stroke="#D7DDD2"/>
+  <text x="422" y="202" class="box-title">Authentication &amp; Session Routes</text>
+  <text x="422" y="224" class="mono">POST /api/auth/register  → 201 | 400 | 409 | 503</text>
+  <text x="422" y="244" class="mono">POST /api/auth/login     → 200 | 400 | 401 | 503</text>
+  <text x="422" y="264" class="mono">GET  /api/auth/me        → 200 | 401</text>
+  <text x="422" y="284" class="mono">POST /api/auth/logout    → 200 (clears cookie)</text>
+  <text x="422" y="308" class="body">Zod validation · scrypt + 16B salt · HMAC-SHA256</text>
+  <text x="422" y="324" class="body">HttpOnly, SameSite=Lax, Secure cookie (7d TTL)</text>
+
+  <!-- Domain Routes -->
+  <rect x="406" y="352" width="340" height="122" rx="12" fill="#F8F7F2" stroke="#D7DDD2"/>
+  <text x="422" y="374" class="box-title">Core Operations API Routes</text>
+  <text x="422" y="396" class="mono">GET  /api/health         → 200 | 503</text>
+  <text x="422" y="416" class="mono">GET  /api/hospitals      → 200 | 503</text>
+  <text x="422" y="436" class="mono">GET  /api/cases          → 200 | 503</text>
+  <text x="422" y="456" class="mono">POST /api/cases          → 201 | 400 | 503</text>
+
+  <!-- Fallback Guard -->
+  <rect x="406" y="490" width="340" height="104" rx="12" fill="#FDF6E7" stroke="#E7C986"/>
+  <text x="422" y="514" class="box-title" fill="#6F4F06">Graceful 503 Backend Guard</text>
+  <text x="422" y="536" class="body" fill="#6F4F06">getDb() checks process.env.DATABASE_URL lazily.</text>
+  <text x="422" y="554" class="body" fill="#6F4F06">When unset (live demo mode), API routes return</text>
+  <text x="422" y="572" class="mono" fill="#6F4F06">HTTP 503 · BACKEND_UNAVAILABLE → Guest Mode</text>
+
+  <!-- Column 3: Data & External Services -->
+  <rect x="818" y="138" width="334" height="476" rx="16" fill="#073F32"/>
+  <text x="838" y="164" class="mono-w">3 · DATA &amp; EXTERNAL LAYER</text>
+
+  <!-- Neon Postgres -->
+  <rect x="838" y="180" width="294" height="226" rx="12" fill="#0B5040" stroke="#2D7462"/>
+  <text x="854" y="204" class="box-title-w">Neon Serverless Postgres</text>
+  <text x="854" y="222" class="body-w">Drizzle ORM (neon-http driver)</text>
+
+  <rect x="854" y="236" width="262" height="34" rx="6" fill="#073F32" stroke="#3D8A76"/>
+  <text x="866" y="257" class="mono-w">users (id, email, role, password_hash)</text>
+
+  <rect x="854" y="278" width="262" height="34" rx="6" fill="#073F32" stroke="#3D8A76"/>
+  <text x="866" y="299" class="mono-w">hospitals (id, eta, caps, ready, stale)</text>
+
+  <rect x="854" y="320" width="262" height="34" rx="6" fill="#073F32" stroke="#3D8A76"/>
+  <text x="866" y="341" class="mono-w">cases (id, pathway, status, fk→hosp)</text>
+
+  <rect x="854" y="362" width="262" height="34" rx="6" fill="#073F32" stroke="#3D8A76"/>
+  <text x="866" y="383" class="mono-w">case_events (id, fk→cases CASCADE)</text>
+
+  <!-- OSM Tiles -->
+  <rect x="838" y="424" width="294" height="82" rx="12" fill="#0B5040" stroke="#2D7462"/>
+  <text x="854" y="448" class="box-title-w">OpenStreetMap Tile CDN</text>
+  <text x="854" y="468" class="mono-w">tile.openstreetmap.org/{z}/{x}/{y}.png</text>
+  <text x="854" y="488" class="body-w">Free public tiles · Zero API key required</text>
+
+  <!-- Vercel Edge -->
+  <rect x="838" y="522" width="294" height="72" rx="12" fill="#0B5040" stroke="#2D7462"/>
+  <text x="854" y="546" class="box-title-w">Vercel Production Hosting</text>
+  <text x="854" y="566" class="mono-w">goldenhour-kc.vercel.app</text>
+  <text x="854" y="582" class="body-w">Static pages + Serverless API + Immutable WebP</text>
+
+  <!-- Arrows -->
+  <path d="M314 240 L404 240" stroke="#073F32" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text x="336" y="232" class="edge-label">fetch / Cookie</text>
+
+  <path d="M314 404 L404 404" stroke="#008964" stroke-width="2" fill="none" marker-end="url(#arr-m)"/>
+  <text x="332" y="396" class="edge-label">JSON / REST</text>
+
+  <path d="M746 270 L836 270" stroke="#008964" stroke-width="2" fill="none" marker-end="url(#arr-m)"/>
+  <text x="760" y="262" class="edge-label">SQL / HTTP</text>
+
+  <path d="M746 410 L836 330" stroke="#008964" stroke-width="2" fill="none" marker-end="url(#arr-m)"/>
+
+  <path d="M406 540 C360 540, 356 420, 316 392" stroke="#9A6E0E" stroke-width="1.8" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-a)"/>
+  <text x="328" y="518" class="edge-label" fill="#9A6E0E">503 fallback</text>
+
+  <!-- Footer -->
+  <text x="48" y="638" class="sub">GoldenHour · PS-01 Mumbai Edition · Verified against src/app/api/*, src/db/schema.ts, src/lib/server/authCrypto.ts and src/state/useDemoStore.ts</text>
+</svg>

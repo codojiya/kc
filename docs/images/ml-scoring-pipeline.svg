@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="GoldenHour Deterministic ML Hospital Ranking and Scaling Pipeline">
+  <defs>
+    <style>
+      .title { font: 700 26px Georgia, 'Times New Roman', serif; fill: #20251F; }
+      .sub { font: 500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #5A6358; }
+      .kicker { font: 700 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; letter-spacing: 1.6px; fill: #008964; }
+      .h3 { font: 700 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #20251F; }
+      .label { font: 600 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #20251F; }
+      .muted { font: 500 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; fill: #5B6459; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #073F32; }
+      .mono-sm { font: 600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #4E584D; }
+      .num { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #073F32; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="720" rx="20" fill="#F8F7F2"/>
+  <rect x="1" y="1" width="1198" height="718" rx="19" fill="none" stroke="#E0E4DA" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="48" y="46" class="kicker">GOLDENHOUR · DETERMINISTIC SCORING &amp; ML PIPELINE</text>
+  <text x="48" y="76" class="title">Transparent Multi-Criteria Hospital Ranker (Case GH-0427)</text>
+  <text x="48" y="96" class="sub">100% local TypeScript inference in src/lib/ml/* — weighted feature vector, exponential freshness decay, linear ETA scaling and softmax (T = 14).</text>
+  <line x1="48" y1="114" x2="1152" y2="114" stroke="#E2E5DC" stroke-width="1"/>
+
+  <!-- Top Row: 3 Feature Scaling Cards -->
+  <!-- Card 1: Weights -->
+  <rect x="48" y="136" width="356" height="214" rx="16" fill="#FFFFFF" stroke="#D7DDD2"/>
+  <text x="68" y="162" class="kicker">A · LINEAR FEATURE WEIGHTS (SUM = 1.00)</text>
+  <text x="68" y="186" class="h3">S = min(99, round(100 × Σ wᵢ·xᵢ))</text>
+
+  <!-- Weight Bars -->
+  <text x="68" y="214" class="muted">Pathway match</text><rect x="176" y="203" width="160" height="12" rx="6" fill="#E9EFE5"/><rect x="176" y="203" width="144" height="12" rx="6" fill="#073F32"/><text x="348" y="214" class="num">0.30</text>
+  <text x="68" y="238" class="muted">Receiving bay</text><rect x="176" y="227" width="160" height="12" rx="6" fill="#E9EFE5"/><rect x="176" y="227" width="96" height="12" rx="6" fill="#008964"/><text x="348" y="238" class="num">0.20</text>
+  <text x="68" y="262" class="muted">Trauma team</text><rect x="176" y="251" width="160" height="12" rx="6" fill="#E9EFE5"/><rect x="176" y="251" width="77" height="12" rx="6" fill="#008964"/><text x="348" y="262" class="num">0.16</text>
+  <text x="68" y="286" class="muted">Freshness decay</text><rect x="176" y="275" width="160" height="12" rx="6" fill="#E9EFE5"/><rect x="176" y="275" width="67" height="12" rx="6" fill="#4E8A72"/><text x="348" y="286" class="num">0.14</text>
+  <text x="68" y="310" class="muted">Live imaging</text><rect x="176" y="299" width="160" height="12" rx="6" fill="#E9EFE5"/><rect x="176" y="299" width="48" height="12" rx="6" fill="#76A993"/><text x="348" y="310" class="num">0.10</text>
+  <text x="68" y="334" class="muted">Inverse ETA</text><rect x="176" y="323" width="160" height="12" rx="6" fill="#E9EFE5"/><rect x="176" y="323" width="48" height="12" rx="6" fill="#9BD8BA"/><text x="348" y="334" class="num">0.10</text>
+
+  <!-- Card 2: Freshness Decay -->
+  <rect x="422" y="136" width="356" height="214" rx="16" fill="#FFFFFF" stroke="#D7DDD2"/>
+  <text x="442" y="162" class="kicker">B · EXPONENTIAL FRESHNESS DECAY</text>
+  <text x="442" y="186" class="h3">f(t) = exp(−(ln 2 / 30) · t)   [t½ = 30 min]</text>
+  <!-- Axes -->
+  <line x1="466" y1="206" x2="466" y2="306" stroke="#C7CFC2" stroke-width="1.2"/>
+  <line x1="466" y1="306" x2="752" y2="306" stroke="#C7CFC2" stroke-width="1.2"/>
+  <line x1="466" y1="256" x2="752" y2="256" stroke="#E6EBE2" stroke-dasharray="4,4"/>
+  <!-- Curve -->
+  <path d="M466 206 C506 232, 540 248, 561 256 C600 271, 650 286, 704 294 L752 298" stroke="#008964" stroke-width="3" fill="none"/>
+  <!-- Half-life dot (30m, 0.50) -->
+  <circle cx="561" cy="256" r="4.5" fill="#073F32"/>
+  <text x="568" y="250" class="mono-sm">30m → 0.50</text>
+  <!-- H001 dot (2m, 0.955) -->
+  <circle cx="472" cy="211" r="4.5" fill="#008964"/>
+  <text x="480" y="213" class="mono-sm">H001 (2m): 0.95</text>
+  <!-- H002 dot (45m, 0.354) -->
+  <circle cx="609" cy="271" r="4.5" fill="#9A6E0E"/>
+  <text x="617" y="274" class="mono-sm" fill="#9A6E0E">H002 (45m): 0.35</text>
+  <!-- Axis Labels -->
+  <text x="440" y="210" class="mono-sm">1.0</text>
+  <text x="440" y="260" class="mono-sm">0.5</text>
+  <text x="440" y="310" class="mono-sm">0.0</text>
+  <text x="462" y="324" class="mono-sm">0m</text>
+  <text x="550" y="324" class="mono-sm">30m</text>
+  <text x="646" y="324" class="mono-sm">60m</text>
+  <text x="734" y="324" class="mono-sm">90m</text>
+  <text x="442" y="340" class="muted">Manual stale flag forces 0.32 even if age &lt; 30 min.</text>
+
+  <!-- Card 3: ETA Scaling -->
+  <rect x="796" y="136" width="356" height="214" rx="16" fill="#FFFFFF" stroke="#D7DDD2"/>
+  <text x="816" y="162" class="kicker">C · ETA NORMALIZATION &amp; DETOUR</text>
+  <text x="816" y="186" class="h3">e(η) = clamp(0, 1, 1 − (η − 6) / 28)</text>
+  <!-- Axes -->
+  <line x1="840" y1="206" x2="840" y2="306" stroke="#C7CFC2" stroke-width="1.2"/>
+  <line x1="840" y1="306" x2="1126" y2="306" stroke="#C7CFC2" stroke-width="1.2"/>
+  <!-- Linear line from (6m, 1.0) to (34m, 0.0) -->
+  <line x1="840" y1="206" x2="1126" y2="306" stroke="#073F32" stroke-width="3"/>
+  <!-- Dots -->
+  <circle cx="860" cy="213" r="4.5" fill="#943D31"/>
+  <text x="869" y="213" class="mono-sm" fill="#943D31">H003 (8m): 0.93</text>
+  <circle cx="922" cy="235" r="4.5" fill="#008964"/>
+  <text x="930" y="232" class="mono-sm">H001 (14m): 0.71</text>
+  <circle cx="983" cy="256" r="4.5" fill="#9A6E0E"/>
+  <text x="992" y="253" class="mono-sm" fill="#9A6E0E">Detour (20m): 0.50</text>
+  <circle cx="1054" cy="281" r="4.5" fill="#4E584D"/>
+  <text x="1010" y="297" class="mono-sm">H007 (27m): 0.25</text>
+  <!-- Axis Labels -->
+  <text x="814" y="210" class="mono-sm">1.0</text>
+  <text x="814" y="310" class="mono-sm">0.0</text>
+  <text x="836" y="324" class="mono-sm">6m</text>
+  <text x="971" y="324" class="mono-sm">20m</text>
+  <text x="1104" y="324" class="mono-sm">34m</text>
+  <text x="816" y="340" class="muted">Closure adds +6 min penalty to H001 (97 → 94 raw).</text>
+
+  <!-- Bottom Wide Card: Ranked 8-Hospital GH-0427 Output -->
+  <rect x="48" y="368" width="1104" height="302" rx="16" fill="#FFFFFF" stroke="#D7DDD2"/>
+  <text x="68" y="394" class="kicker">D · EXACT GH-0427 OUTPUT — ALL 8 FICTIONAL HOSPITALS (TRAUMA PATHWAY · BASELINE SCENARIO)</text>
+  <text x="68" y="416" class="muted">Stacked score attribution: Pathway (0–30) · Resources (0–46) · Freshness (0–14) · Travel ETA (0–10) | Softmax probability: pᵢ = exp((Sᵢ − Sₘₐₓ)/14) / Σ exp((Sⱼ − Sₘₐₓ)/14)</text>
+
+  <!-- Legend -->
+  <rect x="760" y="384" width="10" height="10" rx="2" fill="#073F32"/><text x="774" y="393" class="mono-sm">Pathway</text>
+  <rect x="836" y="384" width="10" height="10" rx="2" fill="#008964"/><text x="850" y="393" class="mono-sm">Resources</text>
+  <rect x="926" y="384" width="10" height="10" rx="2" fill="#4E8A72"/><text x="940" y="393" class="mono-sm">Freshness</text>
+  <rect x="1014" y="384" width="10" height="10" rx="2" fill="#9BD8BA"/><text x="1028" y="393" class="mono-sm">ETA</text>
+
+  <!-- Bar scale: 100 pts = 680 px (x start 260) -->
+  <!-- H001: 30 / 46 / 13 / 7 = 97 (p=35.7%) -->
+  <text x="68" y="448" class="label">1. Harbour Demo (H001)</text>
+  <rect x="260" y="435" width="204" height="18" rx="4" fill="#073F32"/>
+  <rect x="464" y="435" width="313" height="18" fill="#008964"/>
+  <rect x="777" y="435" width="88" height="18" fill="#4E8A72"/>
+  <rect x="865" y="435" width="48" height="18" rx="4" fill="#9BD8BA"/>
+  <text x="948" y="448" class="num">97 / 100  ·  p = 35.7%  ·  14m</text>
+
+  <!-- H004: 30 / 46 / 13 / 4 = 93 (p=26.8%) -->
+  <text x="68" y="478" class="label">2. Eastbank Demo (H004)</text>
+  <rect x="260" y="465" width="204" height="18" rx="4" fill="#073F32"/>
+  <rect x="464" y="465" width="313" height="18" fill="#008964"/>
+  <rect x="777" y="465" width="88" height="18" fill="#4E8A72"/>
+  <rect x="865" y="465" width="27" height="18" rx="4" fill="#9BD8BA"/>
+  <text x="948" y="478" class="num">93 / 100  ·  p = 26.8%  ·  22m</text>
+
+  <!-- H002: 30 / 46 / 5 / 8 = 89 (p=20.2%) -->
+  <text x="68" y="508" class="label">3. Central Demo (H002) ⚠</text>
+  <rect x="260" y="495" width="204" height="18" rx="4" fill="#073F32"/>
+  <rect x="464" y="495" width="313" height="18" fill="#008964"/>
+  <rect x="777" y="495" width="34" height="18" fill="#B58918"/>
+  <rect x="811" y="495" width="54" height="18" rx="4" fill="#9BD8BA"/>
+  <text x="948" y="508" class="num" fill="#9A6E0E">89 / 100  ·  p = 20.2%  ·  11m (stale)</text>
+
+  <!-- H008: 30 / 36 / 12 / 5 = 83 (p=13.1%) -->
+  <text x="68" y="538" class="label">4. Seaview Demo (H008)</text>
+  <rect x="260" y="525" width="204" height="18" rx="4" fill="#073F32"/>
+  <rect x="464" y="525" width="245" height="18" fill="#008964"/>
+  <rect x="709" y="525" width="82" height="18" fill="#4E8A72"/>
+  <rect x="791" y="525" width="34" height="18" rx="4" fill="#9BD8BA"/>
+  <text x="948" y="538" class="num">83 / 100  ·  p = 13.1%  ·  21m</text>
+
+  <!-- H003: 0 / 30 / 13 / 9 = 52 (p=1.4%) -->
+  <text x="68" y="568" class="label">5. Westside Demo (H003)</text>
+  <rect x="260" y="555" width="204" height="18" rx="4" fill="#008964"/>
+  <rect x="464" y="555" width="88" height="18" fill="#4E8A72"/>
+  <rect x="552" y="555" width="61" height="18" rx="4" fill="#9BD8BA"/>
+  <text x="948" y="568" class="num" fill="#943D31">52 / 100  ·  p =  1.4%  ·   8m (no trauma)</text>
+
+  <!-- H005: 0 / 30 / 12 / 6 = 48 (p=1.1%) -->
+  <text x="68" y="598" class="label">6. Palm Demo (H005)</text>
+  <rect x="260" y="585" width="204" height="18" rx="4" fill="#008964"/>
+  <rect x="464" y="585" width="82" height="18" fill="#4E8A72"/>
+  <rect x="546" y="585" width="41" height="18" rx="4" fill="#9BD8BA"/>
+  <text x="948" y="598" class="num">48 / 100  ·  p =  1.1%  ·  18m</text>
+
+  <!-- H006: 0 / 30 / 12 / 4 = 45 (p=0.9%) -->
+  <text x="68" y="628" class="label">7. Creekside Demo (H006)</text>
+  <rect x="260" y="615" width="204" height="18" rx="4" fill="#008964"/>
+  <rect x="464" y="615" width="82" height="18" fill="#4E8A72"/>
+  <rect x="546" y="615" width="27" height="18" rx="4" fill="#9BD8BA"/>
+  <text x="948" y="628" class="num">45 / 100  ·  p =  0.9%  ·  24m</text>
+
+  <!-- H007: 0 / 30 / 11 / 3 = 44 (p=0.8%) -->
+  <text x="68" y="658" class="label">8. Northpoint Demo (H007)</text>
+  <rect x="260" y="645" width="204" height="18" rx="4" fill="#008964"/>
+  <rect x="464" y="645" width="75" height="18" fill="#4E8A72"/>
+  <rect x="539" y="645" width="20" height="18" rx="4" fill="#9BD8BA"/>
+  <text x="948" y="658" class="num">44 / 100  ·  p =  0.8%  ·  27m</text>
+
+  <!-- Footer -->
+  <text x="48" y="698" class="sub">Transparent hackathon demo scoring only — not clinically validated, not medical advice. Synthetic patients and fictional hospitals.</text>
+</svg>
