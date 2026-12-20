@@ -28,6 +28,14 @@ npm-debug.log*
 .cache
 .tmp
 .vercel
+tsconfig.tsbuildinfo
+
+# Local video renders & scratch folders (kept out of Git repo)
+*.mp4
+goldenhour-cinema/
+goldenhour-deepdive/
+goldenhour-film/
+goldenhour-video/
 
 # Reference concept PNGs (large raw mockups kept out of production source push)
 GoldenHour ambulance coordination UI showcase.png

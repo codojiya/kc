@@ -1,73 +1,104 @@
-# GoldenHour — Mumbai Ambulance Routing & Hospital Pre-Alert Demo
+# GoldenHour — Mumbai Ambulance Routing & Hospital Pre-Alert
 
-GoldenHour is a **frontend-only hackathon prototype** for **PS-01: Golden-Hour Ambulance Routing & Hospital Pre-Alert (Mumbai edition)**.
+**GoldenHour** is an interactive prototype for **PS-01: Golden-Hour Ambulance Routing & Hospital Pre-Alert (Mumbai edition)**.
 
-> **Important disclaimer:** This is an interactive demonstration using synthetic patients, eight fictional hospitals, deterministic simulated routes and browser-local state. It is **not** an emergency service, clinical decision tool, live readiness feed or real hospital integration.
+> **Live Demo:** [https://goldenhour-kc.vercel.app](https://goldenhour-kc.vercel.app)  
+> **Repository:** [https://github.com/codojiya/kc](https://github.com/codojiya/kc)
 
-## Features
+> **Important disclaimer:** This prototype uses synthetic patients, eight fictional hospitals, deterministic simulated routes and browser-local state. It is **not** an emergency service, clinical decision tool, live hospital feed or production healthcare system.
 
-- **Editorial Landing Page (`/`)** — Warm ivory canvas (`#F8F7F2`), Instrument Serif display typography with emerald italic emphasis, floating pill navigation, original painterly Mumbai dawn artwork, framed live-HTML product preview, clinician/family splits, deep forest-green (`#073F32`) story section, working FAQ accordion and oversized pale wordmark footer.
-- **Fake Demo Sign-In (`/login`)** — Role selector (`Dispatcher`, `Hospital`, `Ambulance crew`, `Family`) plus optional fictional display name. No email, password, OTP or external OAuth. Prominent **Continue as guest** button opens populated workspaces immediately.
-- **Four Connected Demo Workspaces:**
-  - `/demo/dispatch` — Derived metrics (`3 active cases`, `8 demo hospitals`, `2 awaiting response` at seed time), interactive illustrative Mumbai SVG route map, ranked hospital cards, case switcher and new synthetic case modal.
-  - `/demo/cases/:caseId` — Structured synthetic case detail, transparent matching explanation and event timeline.
-  - `/demo/hospitals` — Searchable and filterable directory of all 8 fictional hospitals with manual freshness verification for stale entries (`H002`).
-  - `/demo/hospital` — Incoming pre-alert queue, explicit accept/decline (with fictional reason picker), preparation started, mark handed over and readiness toggles (`receiving bay`, `trauma team`, `imaging`).
-  - `/demo/ambulance` — Mobile-first crew screen with large ETA (`Arrived` on arrival), local SVG route playback, case note updates and arrival action.
-  - `/demo/family/:caseId` — Presentation-level minimized view showing destination confirmation, hospital name and ETA without clinical details, age or resource shortages.
-  - `/demo/activity` — Filterable local event history.
+---
 
-## Demo Scenario Controls
+## Repository Structure
 
-Available in the workspace footer bar:
-- **Guided demo** — Opens a fresh pending case (`GH-0430`) and walks through acceptance, ambulance route and family view with `Next / Back / Skip`.
-- **Road closure** — Swaps `GH-0427` to the alternate predefined route and updates ETA `14 → 20 min`.
-- **Capacity change** — Withdraws `H001` receiving bay and marks `GH-0427` as **Needs review** without silently rerouting.
-- **Request alt (H004)** — Sends a pending pre-alert to **Eastbank Demo Hospital** (`H004`).
-- **Accept alt (H004)** — Confirms `H004` and updates destination and route across linked views.
-- **Simulate offline / Restore connectivity** — Shows last-known state and pauses fresh acceptance until connectivity is restored.
-- **Reset** — Restores the clean seed dataset and clears scenario flags.
+```text
+kc/
+├── docs/
+│   └── design.md                  # Canonical product & design specification
+├── public/
+│   ├── brand/                     # SVG favicon & Open Graph preview
+│   └── images/                    # Optimized WebP artwork + mobile (-sm.webp) variants
+├── src/
+│   ├── app/                       # Next.js 15 App Router pages & API routes
+│   │   ├── api/                   # Optional backend routes (health, auth, cases, hospitals)
+│   │   ├── demo/                  # Connected role workspaces
+│   │   │   ├── activity/          # Local event history
+│   │   │   ├── ambulance/         # Mobile-first ambulance crew screen
+│   │   │   ├── cases/[caseId]/    # Case detail & matching breakdown
+│   │   │   ├── dispatch/          # Dispatcher control room & route comparison
+│   │   │   ├── family/[caseId]/   # Minimized family arrival companion
+│   │   │   ├── hospital/          # Receiving hospital queue & readiness toggles
+│   │   │   ├── hospitals/         # Searchable fictional hospital directory
+│   │   │   └── mobile/            # Interactive mobile mockup preview
+│   │   ├── login/                 # Role sign-in + Continue as guest
+│   │   ├── globals.css            # Design tokens & Leaflet editorial styles
+│   │   ├── layout.tsx             # Root layout, fonts & metadata
+│   │   └── page.tsx               # Public editorial landing page
+│   ├── components/
+│   │   ├── demo/                  # AppShell, ScenarioBar, GuidedTourBanner, AiAssistPanel
+│   │   └── ui/                    # Reusable UI primitives & interactive Leaflet map
+│   ├── data/
+│   │   └── seed.ts                # Synthetic cases, fictional hospitals & ambulances
+│   ├── db/                        # Neon Postgres + Drizzle ORM schema, client & seed
+│   ├── features/                  # Feature modules per route (marketing, auth, roles)
+│   ├── lib/
+│   │   ├── auth/                  # Demo personas & per-tab session helpers
+│   │   ├── ml/                    # Pure-TS hospital ranking, ETA & handover brief logic
+│   │   ├── server/                # Auth crypto helpers for optional server mode
+│   │   ├── status.ts              # Case & readiness status helpers
+│   │   └── utils.ts               # Shared utilities
+│   ├── state/
+│   │   └── useDemoStore.ts        # Zustand store + localStorage & BroadcastChannel sync
+│   └── types/
+│       └── domain.ts              # Shared TypeScript domain types
+├── .env.example                   # Optional Neon Postgres & auth env template
+├── next.config.mjs                # Next.js headers & asset caching config
+├── package.json                   # Dependencies & scripts
+├── tailwind.config.js             # Editorial palette & typography theme
+├── tsconfig.json                  # TypeScript configuration
+└── vercel.json                    # Vercel Next.js deployment config
+```
 
-## Local Persistence & Cross-Tab Synchronization
+---
 
-- Demo data is persisted in `localStorage` under `goldenhour.demo.v1` with schema validation and safe in-memory fallback.
-- Selected role and display name are stored per tab in `sessionStorage` (`goldenhour.session.v1`), so two tabs in the same browser can view different roles simultaneously.
-- Same-origin tabs synchronize via `BroadcastChannel` (`goldenhour.sync.v1`) with `storage` event fallback.
-- **Cross-device synchronization is not supported** because there is no backend server or database.
-- Family view hides clinical details at the UI level only; because there is no backend authorization, this is a UX demonstration rather than a real confidentiality boundary.
+## Key Features
+
+- **Editorial Landing Page (`/`)** — Warm ivory canvas (`#F8F7F2`), `Instrument Serif` display typography with emerald italic emphasis, floating pill navigation, painterly Mumbai dawn artwork (`WebP` + mobile `-sm.webp`), GSAP ScrollTrigger animations, blended clinician portrait, opaque white stacking cards in the deep forest-green (`#073F32`) story section, FAQ accordion and oversized wordmark footer.
+- **Role Sign-In & Guest Access (`/login`)** — Choose `Dispatcher`, `Hospital`, `Ambulance crew` or `Family`, or click **Continue as guest** to open populated workspaces immediately. When no `DATABASE_URL` is configured, backend auth routes return `503` cleanly so guest mode works out of the box.
+- **Real Interactive Mumbai Map (`Leaflet` + `OpenStreetMap`)** — Uses free, no-key OpenStreetMap street tiles (`tile.openstreetmap.org`) with South/Central Mumbai geography, clickable fictional hospital pins, animated ambulance marker and primary/alternate detour routes. Clearly labeled `OpenStreetMap Mumbai · Fictional demo hospitals & simulated route`.
+- **Scenario Controls** — Guided tour, simulated road closure (`14 → 20 min`), capacity withdrawal (`Needs review`), alternative hospital request/acceptance, simulated offline mode and full state reset.
+- **Cross-Tab Synchronization** — Demo state persists in `localStorage` (`goldenhour.demo.v1`), tab roles live in `sessionStorage` (`goldenhour.session.v1`), and same-origin tabs stay in sync via `BroadcastChannel` (`goldenhour.sync.v1`). Cross-device sync requires a connected backend database.
+
+---
 
 ## Tech Stack
 
-- React 18 + TypeScript + Vite
-- React Router v6
-- Tailwind CSS + Radix UI primitives (`accordion`, `dialog`, `dropdown-menu`, `switch`)
-- Zustand state store
-- Lucide icons
-- Bundled fonts via `@fontsource/instrument-serif` and `@fontsource/inter`
-- Deterministic local SVG map (no live map API or external keys required)
+- **Framework:** Next.js 15 (App Router), React 18, TypeScript
+- **Styling & Motion:** Tailwind CSS, Radix UI primitives, Lucide Icons, GSAP + ScrollTrigger
+- **Mapping:** Leaflet + OpenStreetMap tiles (no API key required)
+- **State:** Zustand with `localStorage`, `sessionStorage` & `BroadcastChannel`
+- **Database Schema (optional):** Neon Postgres + Drizzle ORM (`src/db/`)
+- **Typography:** Instrument Serif & Inter (`@fontsource`)
 
-## Development
+---
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Type-check and build for production:
+Verify types and build for production:
 
 ```bash
 npm run typecheck
 npm run build
-npm run preview
+npm run start
 ```
 
-## Image Provenance
-
-All editorial artwork in `public/images/` (`hero-mumbai-dawn.jpg`, `clinician-morning.jpg`, `team-handover.jpg`, `care-hands-banner.jpg`, `login-mumbai-dawn.jpg`) was originally generated for this prototype without text, logos or protected red-cross emblems. Brand marks in `public/brand/` are custom SVGs.
+---
 
 ## Deployment
 
-Configured for Vercel static hosting (`dist` output) with SPA rewrites in `vercel.json` so direct `/demo/...` routes and refreshes work seamlessly.
-
-- **Repository:** https://github.com/codojiya/kc
-- **Specification:** See [docs/design.md](docs/design.md)
+Deployed on **Vercel** (`nextjs` framework preset) at [https://goldenhour-kc.vercel.app](https://goldenhour-kc.vercel.app). No environment variables or database setup are required to run the full interactive demo.
