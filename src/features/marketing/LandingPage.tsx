@@ -676,7 +676,7 @@ export function LandingPage() {
           {/* White Stacking Cards rising upward one by one on scroll */}
           <div className="mx-auto mt-12 sm:mt-14 max-w-[760px] space-y-6 pb-8">
             {/* Card 01 */}
-            <article className="gh-stack-card sticky top-24 sm:top-28 rounded-[22px] border border-border bg-surface p-6 sm:p-9 text-ink shadow-frame origin-top">
+            <article className="gh-stack-card sticky top-24 sm:top-28 z-10 rounded-[22px] border border-border bg-[#FFFFFF] p-6 sm:p-9 text-ink shadow-[0_24px_60px_rgba(3,28,22,0.34)] origin-top">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
                   01 · Pre-alert logged
@@ -700,7 +700,7 @@ export function LandingPage() {
             </article>
 
             {/* Card 02 */}
-            <article className="gh-stack-card sticky top-28 sm:top-32 rounded-[22px] border border-border bg-surface p-6 sm:p-9 text-ink shadow-frame origin-top">
+            <article className="gh-stack-card sticky top-28 sm:top-32 z-20 rounded-[22px] border border-border bg-[#FFFFFF] p-6 sm:p-9 text-ink shadow-[0_24px_60px_rgba(3,28,22,0.34)] origin-top">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald">
                   02 · Hospital confirmed
@@ -720,7 +720,7 @@ export function LandingPage() {
             </article>
 
             {/* Card 03 */}
-            <article className="gh-stack-card sticky top-32 sm:top-36 rounded-[22px] border border-border bg-surface p-6 sm:p-9 text-ink shadow-frame origin-top">
+            <article className="gh-stack-card sticky top-32 sm:top-36 z-30 rounded-[22px] border border-border bg-[#FFFFFF] p-6 sm:p-9 text-ink shadow-[0_24px_60px_rgba(3,28,22,0.34)] origin-top">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
                   03 · Arrival estimate

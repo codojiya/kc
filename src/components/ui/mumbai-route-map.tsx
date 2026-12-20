@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type LType from 'leaflet';
 import { cn } from '@/lib/utils';
 import type { CaseRecord, Hospital } from '@/types/domain';
@@ -118,6 +118,7 @@ export function MumbaiRouteMap({
   const leafletRef = useRef<typeof LType | null>(null);
   const layerGroupRef = useRef<LType.LayerGroup | null>(null);
   const ambMarkerRef = useRef<LType.Marker | null>(null);
+  const [mapReady, setMapReady] = useState(false);
 
   const targetHospital = useMemo(() => {
     const id = activeCase?.assignedHospitalId || 'H001';
@@ -152,20 +153,24 @@ export function MumbaiRouteMap({
       const map = L.map(containerRef.current, {
         center: [18.972, 72.833],
         zoom: compact ? 12 : 12,
-        zoomControl: !compact,
+        zoomControl: false,
         scrollWheelZoom: false,
         attributionControl: !compact,
       });
 
-      // Clean CARTO Voyager basemap (real Mumbai streets, zero API key needed)
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 18,
+      if (!compact) {
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+      }
+
+      // Free OpenStreetMap tiles — real Mumbai streets, no API key required
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
       }).addTo(map);
 
       layerGroupRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
+      setMapReady(true);
 
       // Trigger first resize after paint
       setTimeout(() => map.invalidateSize(), 120);
@@ -173,6 +178,7 @@ export function MumbaiRouteMap({
 
     return () => {
       cancelled = true;
+      setMapReady(false);
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -187,7 +193,7 @@ export function MumbaiRouteMap({
     const L = leafletRef.current;
     const map = mapRef.current;
     const group = layerGroupRef.current;
-    if (!L || !map || !group) return;
+    if (!mapReady || !L || !map || !group) return;
 
     group.clearLayers();
     ambMarkerRef.current = null;
@@ -308,6 +314,7 @@ export function MumbaiRouteMap({
     );
     map.fitBounds(bounds, { padding: [compact ? 18 : 34, compact ? 18 : 34], maxZoom: 13 });
   }, [
+    mapReady,
     hospitals,
     targetHospital.id,
     activeCase?.status,
