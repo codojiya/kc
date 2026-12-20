@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as Accordion from '@radix-ui/react-accordion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Activity,
   ArrowRight,
@@ -63,6 +65,7 @@ const FAQ_ITEMS = [
 
 export function LandingPage() {
   const router = useRouter();
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const dataset = useDemoStore((s) => s.dataset);
   const enterSession = useDemoStore((s) => s.enterSession);
   const startGuidedDemo = useDemoStore((s) => s.startGuidedDemo);
@@ -79,6 +82,67 @@ export function LandingPage() {
 
   useEffect(() => {
     document.title = 'GoldenHour — Every minute matters.';
+  }, []);
+
+  // GSAP ScrollTrigger choreography (respects prefers-reduced-motion)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !rootRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      // Subtle hero depth parallax
+      gsap.to('.gh-hero-media', {
+        yPercent: 10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.gh-hero-section',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+
+      // Calm editorial section reveals
+      gsap.utils.toArray<HTMLElement>('.gh-reveal').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 26, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      // White stacking cards subtle scale-back as the next card rises over it
+      const cards = gsap.utils.toArray<HTMLElement>('.gh-stack-card');
+      cards.forEach((card, i) => {
+        if (i === cards.length - 1) return;
+        const nextCard = cards[i + 1];
+        gsap.to(card, {
+          scale: 0.94 - (cards.length - 2 - i) * 0.015,
+          y: -10,
+          opacity: 0.88,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: nextCard,
+            start: 'top 72%',
+            end: 'top 28%',
+            scrub: 0.5,
+          },
+        });
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
   }, []);
 
   const handleRoleEntry = (role: Role, route: string) => {
@@ -99,7 +163,7 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div ref={rootRef} className="min-h-screen bg-canvas text-ink">
       {/* Floating Pill Navigation */}
       <header className="fixed left-0 right-0 top-5 z-40 px-4 sm:px-6">
         <div className="mx-auto flex h-14 max-w-nav items-center justify-between rounded-full border border-border bg-[#FFFEFA] px-4 sm:px-5 shadow-nav">
@@ -206,16 +270,19 @@ export function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-canvas min-h-[660px] sm:min-h-[730px] lg:min-h-[780px] flex flex-col justify-center">
-        <img
-          src="/images/hero-mumbai-dawn.webp"
-          alt="Luminous painterly Mumbai coastal morning with a white ambulance on the curved coastal road and a hazy skyline"
-          width={1344}
-          height={756}
-          fetchPriority="high"
-          decoding="sync"
-          className="absolute inset-0 h-full w-full object-cover object-[50%_58%] sm:object-center"
-        />
+      <section className="gh-hero-section relative overflow-hidden bg-canvas min-h-[580px] sm:min-h-[700px] lg:min-h-[780px] flex flex-col justify-center">
+        <picture className="gh-hero-media absolute inset-0 h-full w-full">
+          <source media="(max-width: 767px)" srcSet="/images/hero-mumbai-dawn-sm.webp" type="image/webp" />
+          <img
+            src="/images/hero-mumbai-dawn.webp"
+            alt="Luminous painterly Mumbai coastal morning with a white ambulance on the curved coastal road and a hazy skyline"
+            width={1344}
+            height={756}
+            fetchPriority="high"
+            decoding="sync"
+            className="h-full w-full object-cover object-[50%_62%] sm:object-center"
+          />
+        </picture>
         <div className="hero-sky-scrim absolute inset-0" aria-hidden="true" />
         <div className="hero-blend-bottom absolute inset-x-0 bottom-0 h-44 sm:h-52" aria-hidden="true" />
 
@@ -448,18 +515,44 @@ export function LandingPage() {
       </section>
 
       {/* Readiness Editorial Split */}
-      <section className="px-6 sm:px-10 lg:px-14 py-16 lg:py-24 bg-canvas">
-        <div className="mx-auto max-w-content grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <section className="gh-reveal px-5 sm:px-10 lg:px-14 py-14 lg:py-24 bg-canvas overflow-x-clip">
+        <div className="mx-auto max-w-content grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7">
-            <div className="relative overflow-hidden lg:-ml-6">
-              <img
-                src="/images/clinician-morning.webp"
-                alt="Editorial portrait of an Indian emergency clinician in sage scrubs looking toward warm morning light"
-                width={1100}
-                height={825}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-auto scale-[1.06] object-cover object-top mix-blend-multiply [mask-image:radial-gradient(ellipse_88%_86%_at_50%_48%,black_64%,transparent_100%)]"
+            {/* Seamless portrait blend: zero visible square edge, zero blur */}
+            <div className="relative mx-auto max-w-[680px] lg:max-w-none bg-canvas overflow-hidden">
+              <picture>
+                <source media="(max-width: 767px)" srcSet="/images/clinician-morning-sm.webp" type="image/webp" />
+                <img
+                  src="/images/clinician-morning.webp"
+                  alt="Editorial portrait of an Indian emergency clinician in sage scrubs looking toward warm morning light"
+                  width={1100}
+                  height={825}
+                  loading="lazy"
+                  decoding="async"
+                  className="block w-full h-auto object-cover object-top scale-[1.08] mix-blend-multiply"
+                  style={{
+                    WebkitMaskImage:
+                      'radial-gradient(ellipse 72% 74% at 50% 48%, #000 50%, transparent 94%)',
+                    maskImage:
+                      'radial-gradient(ellipse 72% 74% at 50% 48%, #000 50%, transparent 94%)',
+                  }}
+                />
+              </picture>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-canvas to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-canvas to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-canvas to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-canvas to-transparent"
               />
             </div>
           </div>
@@ -580,48 +673,72 @@ export function LandingPage() {
             One journey. <span className="italic text-mint">Everyone prepared.</span>
           </h2>
 
-          {/* Editorial Handover Ledger (directly on forest surface, no floating boxes) */}
-          <div className="mx-auto mt-12 max-w-[960px] border-y border-mint/20 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-mint/20">
-            <div className="py-7 md:pr-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint/75">
-                01 · Pre-alert logged
+          {/* White Stacking Cards rising upward one by one on scroll */}
+          <div className="mx-auto mt-12 sm:mt-14 max-w-[760px] space-y-6 pb-8">
+            {/* Card 01 */}
+            <article className="gh-stack-card sticky top-24 sm:top-28 rounded-[22px] border border-border bg-surface p-6 sm:p-9 text-ink shadow-frame origin-top">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
+                  01 · Pre-alert logged
+                </span>
+                <span className="rounded-full bg-sage px-3 py-1 text-xs font-semibold text-forest">
+                  {heroCase.status === 'arrived' ? 'Arrived' : 'En route'}
+                </span>
+              </div>
+              <div className="mt-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+                <p className="font-display text-[44px] sm:text-[56px] leading-none text-ink">
+                  {heroCase.id}
+                </p>
+                <span className="rounded-full border border-border bg-canvas px-3 py-1 text-xs font-medium text-muted self-start sm:self-auto">
+                  Age {heroCase.age} · Major trauma
+                </span>
+              </div>
+              <p className="mt-4 text-sm sm:text-base text-muted leading-relaxed">
+                Unnamed synthetic adult alert created by {heroCase.ambulanceId} with requested demo
+                resources attached before arrival.
               </p>
-              <p className="mt-2 font-display text-[38px] leading-none text-canvas">
-                {heroCase.id}
-              </p>
-              <p className="mt-2.5 text-sm text-canvas/75">
-                Age {heroCase.age} · Major trauma · Simulated adult
-              </p>
-            </div>
+            </article>
 
-            <div className="py-7 md:px-8">
-              <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-mint">
-                <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true" />
-                02 · Hospital confirmed
+            {/* Card 02 */}
+            <article className="gh-stack-card sticky top-28 sm:top-32 rounded-[22px] border border-border bg-surface p-6 sm:p-9 text-ink shadow-frame origin-top">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald">
+                  02 · Hospital confirmed
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald px-3 py-1 text-xs font-semibold text-white">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Accepted
+                </span>
+              </div>
+              <p className="mt-5 font-display text-[40px] sm:text-[52px] leading-[1.02] text-ink">
+                {heroHospital.name}
               </p>
-              <p className="mt-2 font-display text-[34px] leading-[1.06] text-canvas">
-                {heroHospital.shortName}
+              <p className="mt-4 text-sm sm:text-base text-muted leading-relaxed">
+                Receiving bay, trauma team and imaging confirmed ready inside the hospital
+                workspace — never assumed automatically.
               </p>
-              <p className="mt-2.5 text-sm text-canvas/75">
-                Receiving bay, trauma team and imaging ready
-              </p>
-            </div>
+            </article>
 
-            <div className="py-7 md:pl-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint/75">
-                03 · Arrival estimate
-              </p>
-              <p className="mt-2 font-display italic text-[38px] leading-none text-mint tabular-nums">
+            {/* Card 03 */}
+            <article className="gh-stack-card sticky top-32 sm:top-36 rounded-[22px] border border-border bg-surface p-6 sm:p-9 text-ink shadow-frame origin-top">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">
+                  03 · Arrival estimate
+                </span>
+                <span className="rounded-full bg-sage px-3 py-1 text-xs font-semibold text-forest">
+                  {heroCase.routeVariant === 'alternate' ? 'Alternate detour' : 'Primary corridor'}
+                </span>
+              </div>
+              <p className="mt-5 font-display italic text-[48px] sm:text-[62px] leading-none text-emerald tabular-nums">
                 {heroCase.status === 'arrived'
                   ? 'Arrived'
                   : `${heroCase.etaMinutes} minutes`}
               </p>
-              <p className="mt-2.5 text-sm text-canvas/75">
-                {heroCase.routeVariant === 'alternate'
-                  ? 'Alternate corridor · Closure simulated'
-                  : 'Primary coastal corridor · Sample ETA'}
+              <p className="mt-4 text-sm sm:text-base text-muted leading-relaxed">
+                Shared live across dispatch, ambulance crew, receiving hospital and the simplified
+                family arrival view.
               </p>
-            </div>
+            </article>
           </div>
 
           {/* Three restrained feature summaries */}

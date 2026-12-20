@@ -99,3 +99,28 @@
 .accordion-content[data-state="closed"] {
   animation: accordion-up 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Real Leaflet Mumbai map subtle warm editorial tint */
+.leaflet-container {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: #e4eae3;
+}
+.leaflet-tile-pane {
+  filter: saturate(0.78) sepia(0.08) contrast(0.98);
+}
+.gh-map-icon {
+  background: transparent;
+  border: none;
+}
+.leaflet-tooltip {
+  background: #fffefa;
+  color: #20251f;
+  border: 1px solid #daddd3;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(7, 63, 50, 0.14);
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.leaflet-tooltip-top:before {
+  border-top-color: #fffefa;
+}
